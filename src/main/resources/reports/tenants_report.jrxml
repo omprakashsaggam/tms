@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="tenants_report" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+
+    <parameter name="reportDate" class="java.lang.String"/>
+    <parameter name="totalTenants" class="java.lang.Integer"/>
+    <parameter name="activeTenants" class="java.lang.Integer"/>
+
+    <field name="id" class="java.lang.Long"/>
+    <field name="firstName" class="java.lang.String"/>
+    <field name="lastName" class="java.lang.String"/>
+    <field name="email" class="java.lang.String"/>
+    <field name="phoneNumber" class="java.lang.String"/>
+    <field name="propertyName" class="java.lang.String"/>
+    <field name="enabled" class="java.lang.Boolean"/>
+    <field name="moveInDate" class="java.time.LocalDate"/>
+
+    <title>
+        <band height="80">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="50" backcolor="#667EEA"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="10" y="10" width="400" height="25" forecolor="#FFFFFF"/>
+                <textElement><font size="18" isBold="true"/></textElement>
+                <text><![CDATA[TMS - Tenants Report]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="10" y="35" width="300" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Generated on: " + $P{reportDate}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="0" y="55" width="150" height="22" backcolor="#10B981"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="57" width="80" height="9" forecolor="#FFFFFF"/>
+                <textElement><font size="7"/></textElement>
+                <text><![CDATA[Total Tenants]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="5" y="66" width="140" height="10" forecolor="#FFFFFF"/>
+                <textElement><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{totalTenants}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="155" y="55" width="150" height="22" backcolor="#3B82F6"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="160" y="57" width="80" height="9" forecolor="#FFFFFF"/>
+                <textElement><font size="7"/></textElement>
+                <text><![CDATA[Active Tenants]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="66" width="140" height="10" forecolor="#FFFFFF"/>
+                <textElement><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{activeTenants}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="20">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="18" backcolor="#667EEA"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="2" width="30" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[ID]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="40" y="2" width="150" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Full Name]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="195" y="2" width="180" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Email]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="380" y="2" width="120" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Phone]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="505" y="2" width="100" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Property]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="610" y="2" width="70" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Status]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="685" y="2" width="115" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Registered Date]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="18">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="16" backcolor="#F9FAFB"/>
+                <graphicElement>
+                    <pen lineWidth="0.5" lineColor="#E5E7EB"/>
+                </graphicElement>
+            </rectangle>
+            <textField>
+                <reportElement x="5" y="2" width="30" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="40" y="2" width="150" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{firstName} + " " + $F{lastName}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="195" y="2" width="180" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{email}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="380" y="2" width="120" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{phoneNumber}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="505" y="2" width="100" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{propertyName}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="610" y="2" width="70" height="12"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{enabled} ? "Active" : "Inactive"]]></textFieldExpression>
+            </textField>
+            <textField pattern="dd/MM/yyyy">
+                <reportElement x="685" y="2" width="115" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{moveInDate}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="5" y="5" width="300" height="12"/>
+                <textElement><font size="8" isItalic="true"/></textElement>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " - TMS Premium Property Management"]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>
+

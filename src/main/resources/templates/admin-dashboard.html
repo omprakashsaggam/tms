@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <style>
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in { animation: slideIn 0.5s ease-out; }
+        .stat-card { transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex-shrink-0">
+            <div class="p-6">
+                <div class="flex items-center space-x-2 mb-8">
+                    <i class="bi bi-building text-3xl text-blue-400"></i>
+                    <h1 class="text-2xl font-bold">TMS Admin</h1>
+                </div>
+                <nav class="space-y-2">
+                    <a href="/dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 transition">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/tenants" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-people"></i>
+                        <span>Tenants</span>
+                    </a>
+                    <a href="/properties" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-building"></i>
+                        <span>Properties</span>
+                    </a>
+                    <a href="/payments" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+                    <a href="/maintenance" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-tools"></i>
+                        <span>Maintenance</span>
+                    </a>
+                    <a href="/inquiries" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-chat-dots"></i>
+                        <span>Inquiries</span>
+                    </a>
+                    <a href="/reports" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Reports & Invoices</span>
+                    </a>
+                    <a href="/settings" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-gear"></i>
+                        <span>Settings</span>
+                    </a>
+                    <div class="border-t border-gray-700 my-4"></div>
+                    <a href="#" onclick="logout()" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-red-600 transition">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-white shadow-sm px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Dashboard Overview</h2>
+                        <p class="text-gray-600 text-sm">Welcome back, <span id="adminName" class="font-semibold"></span></p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button class="p-2 rounded-full hover:bg-gray-100 transition relative">
+                                <i class="bi bi-bell text-xl text-gray-600"></i>
+                                <span id="notificationBadge" class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+                                <span id="adminInitial">A</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Properties Card -->
+                    <div class="stat-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500 animate-slide-in">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Total Properties</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="totalProperties">0</h3>
+                                <p class="text-green-600 text-xs mt-2">
+                                    <i class="bi bi-arrow-up"></i> <span id="propertiesChange">0%</span> from last month
+                                </p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <i class="bi bi-building text-2xl text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Tenants Card -->
+                    <div class="stat-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500 animate-slide-in" style="animation-delay: 0.1s;">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Active Tenants</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="activeTenants">0</h3>
+                                <p class="text-green-600 text-xs mt-2">
+                                    <i class="bi bi-arrow-up"></i> <span id="tenantsChange">0%</span> from last month
+                                </p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="bi bi-people text-2xl text-green-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Card -->
+                    <div class="stat-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500 animate-slide-in" style="animation-delay: 0.2s;">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Total Revenue</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2">€<span id="totalRevenue">0</span></h3>
+                                <p class="text-green-600 text-xs mt-2">
+                                    <i class="bi bi-arrow-up"></i> <span id="revenueChange">0%</span> from last month
+                                </p>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-lg">
+                                <i class="bi bi-cash-stack text-2xl text-purple-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Requests Card -->
+                    <div class="stat-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500 animate-slide-in" style="animation-delay: 0.3s;">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Pending Requests</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="pendingRequests">0</h3>
+                                <p class="text-orange-600 text-xs mt-2">
+                                    <i class="bi bi-exclamation-circle"></i> Requires attention
+                                </p>
+                            </div>
+                            <div class="bg-orange-100 p-3 rounded-lg">
+                                <i class="bi bi-tools text-2xl text-orange-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Revenue Chart -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Revenue Overview</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+
+                    <!-- Occupancy Chart -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Property Occupancy</h3>
+                        <canvas id="occupancyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Recent Tenants -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-gray-800">Recent Tenants</h3>
+                            <a href="/tenants" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
+                        </div>
+                        <div id="recentTenants" class="space-y-3">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Payments -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-gray-800">Recent Payments</h3>
+                            <a href="/payments" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
+                        </div>
+                        <div id="recentPayments" class="space-y-3">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let revenueChart, occupancyChart;
+
+        // Initialize dashboard
+        async function initDashboard() {
+            try {
+                // Get user info
+                const username = localStorage.getItem('username') || 'Admin';
+                document.getElementById('adminName').textContent = username;
+                document.getElementById('adminInitial').textContent = username.charAt(0).toUpperCase();
+
+                // Load dashboard data
+                await Promise.all([
+                    loadStatistics(),
+                    loadRecentTenants(),
+                    loadRecentPayments(),
+                    initializeCharts()
+                ]);
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const [properties, tenants, payments, maintenance] = await Promise.all([
+                    fetch('/api/properties', { credentials: 'include' }).then(r => r.json()),
+                    fetch('/api/tenants', { credentials: 'include' }).then(r => r.json()),
+                    fetch('/api/payments', { credentials: 'include' }).then(r => r.json()),
+                    fetch('/api/maintenance', { credentials: 'include' }).then(r => r.json())
+                ]);
+
+                document.getElementById('totalProperties').textContent = properties.length;
+                document.getElementById('activeTenants').textContent = tenants.filter(t => t.status === 'ACTIVE').length;
+
+                const totalRevenue = payments
+                    .filter(p => p.status === 'PAID')
+                    .reduce((sum, p) => sum + p.amount, 0);
+                document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2);
+
+                const pendingMaintenance = maintenance.filter(m => m.status === 'OPEN' || m.status === 'IN_PROGRESS').length;
+                document.getElementById('pendingRequests').textContent = pendingMaintenance;
+                document.getElementById('notificationBadge').textContent = pendingMaintenance;
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        async function loadRecentTenants() {
+            try {
+                const response = await fetch('/api/tenants', { credentials: 'include' });
+                const tenants = await response.json();
+                const recent = tenants.slice(-5).reverse();
+
+                const html = recent.map(tenant => `
+                    <div class="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                            ${tenant.firstName.charAt(0)}${tenant.lastName.charAt(0)}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-800">${tenant.firstName} ${tenant.lastName}</p>
+                            <p class="text-sm text-gray-600">${tenant.email}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${
+                            tenant.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                        }">${tenant.status}</span>
+                    </div>
+                `).join('');
+
+                document.getElementById('recentTenants').innerHTML = html || '<p class="text-gray-500 text-center py-4">No tenants yet</p>';
+            } catch (error) {
+                console.error('Error loading recent tenants:', error);
+            }
+        }
+
+        async function loadRecentPayments() {
+            try {
+                const response = await fetch('/api/payments', { credentials: 'include' });
+                const payments = await response.json();
+                const recent = payments.slice(-5).reverse();
+
+                const html = recent.map(payment => `
+                    <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+                                <i class="bi bi-cash text-white"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">${payment.tenantName}</p>
+                                <p class="text-sm text-gray-600">${new Date(payment.paymentDate).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-gray-800">€${payment.amount.toFixed(2)}</p>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${
+                                payment.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                            }">${payment.status}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('recentPayments').innerHTML = html || '<p class="text-gray-500 text-center py-4">No payments yet</p>';
+            } catch (error) {
+                console.error('Error loading recent payments:', error);
+            }
+        }
+
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [12000, 15000, 13000, 17000, 16000, 19000],
+                        borderColor: 'rgb(139, 92, 246)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Occupancy Chart
+            const occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+            occupancyChart = new Chart(occupancyCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Occupied', 'Vacant'],
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: ['rgb(34, 197, 94)', 'rgb(229, 231, 235)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function logout() {
+            fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+                .then(() => { window.location.href = '/login'; });
+        }
+
+        // Initialize on page load
+        initDashboard();
+        setInterval(loadStatistics, 60000); // Refresh stats every minute
+    </script>
+</body>
+</html>
+

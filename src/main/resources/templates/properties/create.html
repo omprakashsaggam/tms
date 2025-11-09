@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Property - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .image-preview {
+            position: relative;
+            display: inline-block;
+        }
+        .image-preview img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen py-12 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">
+                        <i class="bi bi-building text-amber-600"></i>
+                        Add New Property
+                    </h1>
+                    <a href="/properties" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="bi bi-arrow-left mr-2"></i>Back to List
+                    </a>
+                </div>
+
+                <form id="createPropertyForm" class="space-y-8">
+                    <!-- Basic Information -->
+                    <div class="border-b pb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="bi bi-info-circle text-amber-600"></i>
+                            Basic Information
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Property Name *</label>
+                                <input type="text" id="propertyName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Description</label>
+                                <textarea id="description" rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" placeholder="Detailed description of the property, amenities, neighborhood, etc."></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Address *</label>
+                                <input type="text" id="address" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">City</label>
+                                    <input type="text" id="city" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">State</label>
+                                    <input type="text" id="state" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">Zip Code</label>
+                                    <input type="text" id="zipCode" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Details -->
+                    <div class="border-b pb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="bi bi-house text-amber-600"></i>
+                            Property Details
+                        </h2>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Property Type *</label>
+                                <select id="propertyType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    <option value="">Select Type</option>
+                                    <option value="APARTMENT">Apartment</option>
+                                    <option value="HOUSE">House</option>
+                                    <option value="CONDO">Condo</option>
+                                    <option value="STUDIO">Studio</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Status *</label>
+                                <select id="status" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    <option value="AVAILABLE">Available</option>
+                                    <option value="OCCUPIED">Occupied</option>
+                                    <option value="MAINTENANCE">Maintenance</option>
+                                    <option value="UNAVAILABLE">Unavailable</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-6 mt-4">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Bedrooms</label>
+                                <input type="number" id="bedrooms" min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Bathrooms</label>
+                                <input type="number" id="bathrooms" min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Total Rooms</label>
+                                <input type="number" id="numberOfRooms" min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Area (m²)</label>
+                                <input type="number" id="area" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-6 mt-4">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Rent Amount (€)</label>
+                                <input type="number" id="rentAmount" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Year Built</label>
+                                <input type="number" id="yearBuilt" min="1800" max="2025" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Max Tenants *</label>
+                                <input type="number" id="maxTenants" min="1" value="1" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amenities & Features -->
+                    <div class="border-b pb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="bi bi-stars text-amber-600"></i>
+                            Amenities & Features
+                        </h2>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Features (comma-separated)</label>
+                            <input type="text" id="features" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" placeholder="e.g., Air Conditioning, Heating, Balcony, Garden">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6 mt-4">
+                            <div class="space-y-3">
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" id="furnished" class="w-5 h-5 text-amber-600 rounded">
+                                    <span class="text-gray-700 font-medium">Furnished</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" id="petsAllowed" class="w-5 h-5 text-amber-600 rounded">
+                                    <span class="text-gray-700 font-medium">Pets Allowed</span>
+                                </label>
+                            </div>
+                            <div class="space-y-3">
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" id="parkingAvailable" class="w-5 h-5 text-amber-600 rounded">
+                                    <span class="text-gray-700 font-medium">Parking Available</span>
+                                </label>
+                                <div id="parkingSpotsDiv" style="display:none;">
+                                    <label class="block text-gray-700 font-semibold mb-2">Parking Spots</label>
+                                    <input type="number" id="parkingSpots" min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Images -->
+                    <div class="border-b pb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="bi bi-images text-amber-600"></i>
+                            Property Images
+                        </h2>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <input type="file" id="propertyImages" multiple accept="image/*" class="hidden" onchange="handleImageSelection(event)">
+                            <label for="propertyImages" class="cursor-pointer">
+                                <i class="bi bi-cloud-upload text-5xl text-gray-400"></i>
+                                <p class="text-gray-600 mt-2">Click to upload property images</p>
+                                <p class="text-sm text-gray-500">You can select multiple images (Max 10 images, 5MB each)</p>
+                            </label>
+                        </div>
+                        <div id="imagePreviewContainer" class="mt-4 flex flex-wrap gap-4"></div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-4">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold py-3 rounded-lg hover:from-amber-700 hover:to-orange-700 transition">
+                            <i class="bi bi-plus-circle mr-2"></i>Create Property
+                        </button>
+                        <a href="/properties" class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedImages = [];
+
+        // Show/hide parking spots field
+        document.getElementById('parkingAvailable').addEventListener('change', function() {
+            document.getElementById('parkingSpotsDiv').style.display = this.checked ? 'block' : 'none';
+        });
+
+        function handleImageSelection(event) {
+            const files = Array.from(event.target.files);
+
+            if (selectedImages.length + files.length > 10) {
+                Swal.fire('Error', 'Maximum 10 images allowed', 'error');
+                return;
+            }
+
+            files.forEach(file => {
+                if (file.size > 5 * 1024 * 1024) {
+                    Swal.fire('Error', `File ${file.name} is too large. Max 5MB per image`, 'error');
+                    return;
+                }
+
+                selectedImages.push(file);
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.createElement('div');
+                    preview.className = 'image-preview';
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview">
+                        <span class="remove-image" onclick="removeImage(${selectedImages.length - 1})">
+                            <i class="bi bi-x"></i>
+                        </span>
+                    `;
+                    document.getElementById('imagePreviewContainer').appendChild(preview);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            const container = document.getElementById('imagePreviewContainer');
+            container.innerHTML = '';
+
+            selectedImages.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.createElement('div');
+                    preview.className = 'image-preview';
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview">
+                        <span class="remove-image" onclick="removeImage(${idx})">
+                            <i class="bi bi-x"></i>
+                        </span>
+                    `;
+                    container.appendChild(preview);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('createPropertyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Creating Property...',
+                text: 'Please wait while we upload images and create the property',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            try {
+                // First, create the property
+                const propertyData = {
+                    propertyName: document.getElementById('propertyName').value,
+                    description: document.getElementById('description').value || null,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value || null,
+                    state: document.getElementById('state').value || null,
+                    zipCode: document.getElementById('zipCode').value || null,
+                    propertyType: document.getElementById('propertyType').value,
+                    status: document.getElementById('status').value,
+                    numberOfRooms: parseInt(document.getElementById('numberOfRooms').value) || null,
+                    bedrooms: parseInt(document.getElementById('bedrooms').value) || null,
+                    bathrooms: parseInt(document.getElementById('bathrooms').value) || null,
+                    area: parseFloat(document.getElementById('area').value) || null,
+                    rentAmount: parseFloat(document.getElementById('rentAmount').value) || null,
+                    yearBuilt: parseInt(document.getElementById('yearBuilt').value) || null,
+                    maxTenants: parseInt(document.getElementById('maxTenants').value) || 1,
+                    features: document.getElementById('features').value || null,
+                    furnished: document.getElementById('furnished').checked,
+                    petsAllowed: document.getElementById('petsAllowed').checked,
+                    parkingAvailable: document.getElementById('parkingAvailable').checked,
+                    parkingSpots: document.getElementById('parkingAvailable').checked ?
+                        parseInt(document.getElementById('parkingSpots').value) || 0 : null
+                };
+
+                const response = await fetch('/api/properties', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(propertyData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to create property');
+                }
+
+                const createdProperty = await response.json();
+
+                // Upload images if any
+                if (selectedImages.length > 0) {
+                    const formData = new FormData();
+                    selectedImages.forEach(image => {
+                        formData.append('images', image);
+                    });
+
+                    const uploadResponse = await fetch(`/api/properties/${createdProperty.id}/upload-images`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        body: formData
+                    });
+
+                    if (!uploadResponse.ok) {
+                        console.error('Failed to upload images');
+                    }
+                }
+
+                Swal.fire({
+                    title: 'Success!',
+                    text: 'Property created successfully',
+                    icon: 'success',
+                    confirmButtonColor: '#f59e0b'
+                }).then(() => {
+                    window.location.href = '/properties';
+                });
+
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Failed to create property: ' + error.message,
+                    icon: 'error',
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

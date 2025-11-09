@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border-bottom: 3px solid #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex-shrink-0">
+            <div class="p-6">
+                <div class="flex items-center space-x-2 mb-8">
+                    <i class="bi bi-building text-3xl text-blue-400"></i>
+                    <h1 class="text-2xl font-bold">TMS</h1>
+                </div>
+                <nav class="space-y-2" id="sidebarNav">
+                    <!-- Navigation will be dynamically loaded based on user role -->
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-white shadow-sm px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Account Settings</h2>
+                        <p class="text-gray-600 text-sm">Manage your profile and preferences</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-700 font-medium" id="currentUserName"></span>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" id="userRoleBadge"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Settings Content -->
+            <div class="p-8">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Tabs -->
+                    <div class="bg-white rounded-xl shadow-lg mb-6">
+                        <div class="border-b border-gray-200 px-6">
+                            <nav class="flex space-x-8">
+                                <button onclick="switchTab(event, 'profile')" class="tab-btn active py-4 px-1 border-b-2 font-medium text-sm">
+                                    <i class="bi bi-person-circle mr-2"></i>Profile
+                                </button>
+                                <button onclick="switchTab(event, 'address')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500">
+                                    <i class="bi bi-geo-alt mr-2"></i>Address
+                                </button>
+                                <button onclick="switchTab(event, 'preferences')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500">
+                                    <i class="bi bi-sliders mr-2"></i>Preferences
+                                </button>
+                                <button onclick="switchTab(event, 'security')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500">
+                                    <i class="bi bi-shield-lock mr-2"></i>Security
+                                </button>
+                            </nav>
+                        </div>
+
+                        <!-- Profile Tab -->
+                        <div id="profile-tab" class="tab-content active p-8">
+                            <div class="flex items-start space-x-8">
+                                <!-- Profile Image -->
+                                <div class="flex-shrink-0">
+                                    <div class="relative">
+                                        <div class="w-32 h-32 rounded-full bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white text-4xl font-bold overflow-hidden border-4 border-white shadow-lg">
+                                            <span id="profileInitials">U</span>
+                                            <img id="profileImage" src="" alt="Profile" class="w-full h-full object-cover hidden">
+                                        </div>
+                                        <label for="profileImageInput" class="absolute bottom-0 right-0 bg-amber-600 text-white p-3 rounded-full cursor-pointer hover:bg-amber-700 transition shadow-lg">
+                                            <i class="bi bi-camera-fill"></i>
+                                            <input type="file" id="profileImageInput" accept="image/*" class="hidden" onchange="uploadProfileImage(this)">
+                                        </label>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mt-3 text-center">
+                                        Max: 2MB<br>JPG, PNG
+                                    </p>
+                                </div>
+
+                                <!-- Profile Form -->
+                                <div class="flex-1">
+                                    <form id="profileForm" class="space-y-6">
+                                        <div class="grid grid-cols-2 gap-6">
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Username</label>
+                                                <input type="text" id="username" readonly class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                                            </div>
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                                                <input type="text" id="fullName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-6">
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Email *</label>
+                                                <input type="email" id="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            </div>
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                                                <input type="tel" id="phoneNumber" placeholder="+33 6 12 34 56 78" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-end">
+                                            <button type="submit" class="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold rounded-lg hover:from-amber-700 hover:to-orange-700 transition">
+                                                <i class="bi bi-check-circle mr-2"></i>Save Changes
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address Tab -->
+                        <div id="address-tab" class="tab-content p-8">
+                            <form id="addressForm" class="space-y-6">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                                    <input type="text" id="address" placeholder="123 Rue de la République" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div class="grid grid-cols-3 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Postal Code *</label>
+                                        <input type="text" id="postalCode" placeholder="75001" pattern="^\d{5}$" maxlength="5" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">City *</label>
+                                        <input type="text" id="city" placeholder="Paris" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Department</label>
+                                        <input type="text" id="department" placeholder="Paris (75)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Region</label>
+                                        <select id="region" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            <option value="">Select a region</option>
+                                            <option value="Auvergne-Rhône-Alpes">Auvergne-Rhône-Alpes</option>
+                                            <option value="Bourgogne-Franche-Comté">Bourgogne-Franche-Comté</option>
+                                            <option value="Bretagne">Bretagne</option>
+                                            <option value="Centre-Val de Loire">Centre-Val de Loire</option>
+                                            <option value="Corse">Corse</option>
+                                            <option value="Grand Est">Grand Est</option>
+                                            <option value="Hauts-de-France">Hauts-de-France</option>
+                                            <option value="Île-de-France">Île-de-France</option>
+                                            <option value="Normandie">Normandie</option>
+                                            <option value="Nouvelle-Aquitaine">Nouvelle-Aquitaine</option>
+                                            <option value="Occitanie">Occitanie</option>
+                                            <option value="Pays de la Loire">Pays de la Loire</option>
+                                            <option value="Provence-Alpes-Côte d'Azur">Provence-Alpes-Côte d'Azur</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Country</label>
+                                        <input type="text" id="country" value="France" readonly class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold rounded-lg hover:from-amber-700 hover:to-orange-700 transition">
+                                        <i class="bi bi-check-circle mr-2"></i>Save Address
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Preferences Tab -->
+                        <div id="preferences-tab" class="tab-content p-8">
+                            <form id="preferencesForm" class="space-y-6">
+                                <div class="grid grid-cols-3 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Language</label>
+                                        <select id="language" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            <option value="fr">🇫🇷 Français</option>
+                                            <option value="en">🇬🇧 English</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Timezone</label>
+                                        <select id="timezone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            <option value="Europe/Paris">Europe/Paris</option>
+                                            <option value="Europe/London">Europe/London</option>
+                                            <option value="America/New_York">America/New York</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Date Format</label>
+                                        <select id="dateFormat" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                            <option value="dd/MM/yyyy">DD/MM/YYYY</option>
+                                            <option value="MM/dd/yyyy">MM/DD/YYYY</option>
+                                            <option value="yyyy-MM-dd">YYYY-MM-DD</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="border-t border-gray-200 pt-6">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-4">Notification Preferences</h3>
+                                    <div class="space-y-4">
+                                        <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                            <div class="flex items-center space-x-3">
+                                                <i class="bi bi-envelope text-2xl text-amber-600"></i>
+                                                <div>
+                                                    <span class="font-semibold">Email Notifications</span>
+                                                    <p class="text-sm text-gray-500">Receive important updates via email</p>
+                                                </div>
+                                            </div>
+                                            <input type="checkbox" id="emailNotifications" checked class="w-6 h-6 text-amber-600 rounded">
+                                        </label>
+                                        <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                            <div class="flex items-center space-x-3">
+                                                <i class="bi bi-phone text-2xl text-amber-600"></i>
+                                                <div>
+                                                    <span class="font-semibold">SMS Notifications</span>
+                                                    <p class="text-sm text-gray-500">Receive urgent alerts via SMS</p>
+                                                </div>
+                                            </div>
+                                            <input type="checkbox" id="smsNotifications" class="w-6 h-6 text-amber-600 rounded">
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold rounded-lg hover:from-amber-700 hover:to-orange-700 transition">
+                                        <i class="bi bi-check-circle mr-2"></i>Save Preferences
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Security Tab -->
+                        <div id="security-tab" class="tab-content p-8">
+                            <div class="max-w-2xl mx-auto">
+                                <h3 class="text-2xl font-bold text-gray-800 mb-6">Change Password</h3>
+                                <form id="passwordForm" class="space-y-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Current Password *</label>
+                                        <input type="password" id="currentPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">New Password *</label>
+                                        <input type="password" id="newPassword" required minlength="8" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                        <p class="text-sm text-gray-500 mt-1">Minimum 8 characters</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Confirm Password *</label>
+                                        <input type="password" id="confirmPassword" required minlength="8" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold rounded-lg hover:from-amber-700 hover:to-orange-700 transition">
+                                            <i class="bi bi-shield-check mr-2"></i>Change Password
+                                        </button>
+                                    </div>
+                                </form>
+                                <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                                    <h4 class="font-semibold text-blue-800 mb-2">Security Tips</h4>
+                                    <ul class="text-sm text-blue-700 space-y-1">
+                                        <li>• Use at least 8 characters</li>
+                                        <li>• Mix uppercase and lowercase letters</li>
+                                        <li>• Include numbers and symbols</li>
+                                        <li>• Don't reuse old passwords</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentProfile = {};
+        let userRole = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserRole();
+        });
+
+        async function loadUserRole() {
+            try {
+                // First, get user info with roles
+                const meResponse = await fetch('/api/profile/me', { credentials: 'include' });
+                if (meResponse.ok) {
+                    const userInfo = await meResponse.json();
+                    const roles = userInfo.roles || [];
+
+                    // Check if user has ADMIN or MANAGER role
+                    userRole = (roles.some(role => role === 'ROLE_ADMIN' || role === 'ROLE_MANAGER')) ? 'ADMIN' : 'TENANT';
+
+                    console.log('User roles:', roles);
+                    console.log('Determined role:', userRole);
+                }
+
+                // Then load the profile
+                const response = await fetch('/api/profile', { credentials: 'include' });
+                if (response.ok) {
+                    currentProfile = await response.json();
+                    populateFields();
+                    loadSidebar();
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                // Default to TENANT if there's an error
+                userRole = 'TENANT';
+                loadSidebar();
+            }
+        }
+
+        async function checkUserRole() {
+            // This function is no longer needed as role is determined in loadUserRole
+        }
+
+        function loadSidebar() {
+            console.log('Loading sidebar with userRole:', userRole);
+            const sidebarNav = document.getElementById('sidebarNav');
+            let navHTML = '';
+
+            // Common links for all users
+            navHTML += `
+                <a href="/dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            `;
+
+            // Admin-only links
+            if (userRole === 'ADMIN') {
+                console.log('Adding admin links to sidebar');
+                navHTML += `
+                    <a href="/tenants" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-people"></i>
+                        <span>Tenants</span>
+                    </a>
+                    <a href="/properties" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-building"></i>
+                        <span>Properties</span>
+                    </a>
+                `;
+            } else {
+                console.log('User is TENANT - skipping admin links');
+            }
+
+            // Common links
+            navHTML += `
+                <a href="/payments" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                    <i class="bi bi-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+                <a href="/maintenance" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                    <i class="bi bi-tools"></i>
+                    <span>Maintenance</span>
+                </a>
+                <a href="/settings" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-amber-600 hover:bg-amber-700 transition">
+                    <i class="bi bi-gear"></i>
+                    <span>Settings</span>
+                </a>
+                <div class="border-t border-gray-700 my-4"></div>
+                <a href="#" onclick="logout()" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-red-600 transition">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </a>
+            `;
+
+            sidebarNav.innerHTML = navHTML;
+        }
+
+        async function loadProfile() {
+            // This function is now called by loadUserRole
+        }
+
+        function populateFields() {
+            document.getElementById('username').value = currentProfile.username || '';
+            document.getElementById('fullName').value = currentProfile.fullName || '';
+            document.getElementById('email').value = currentProfile.email || '';
+            document.getElementById('phoneNumber').value = currentProfile.phoneNumber || '';
+            document.getElementById('address').value = currentProfile.address || '';
+            document.getElementById('city').value = currentProfile.city || '';
+            document.getElementById('postalCode').value = currentProfile.postalCode || '';
+            document.getElementById('department').value = currentProfile.department || '';
+            document.getElementById('region').value = currentProfile.region || '';
+            document.getElementById('language').value = currentProfile.language || 'fr';
+            document.getElementById('timezone').value = currentProfile.timezone || 'Europe/Paris';
+            document.getElementById('dateFormat').value = currentProfile.dateFormat || 'dd/MM/yyyy';
+            document.getElementById('emailNotifications').checked = currentProfile.emailNotifications !== false;
+            document.getElementById('smsNotifications').checked = currentProfile.smsNotifications === true;
+
+            document.getElementById('currentUserName').textContent = currentProfile.fullName || currentProfile.username;
+            document.getElementById('userRoleBadge').textContent = userRole;
+
+            if (currentProfile.profileImageUrl) {
+                document.getElementById('profileImage').src = currentProfile.profileImageUrl;
+                document.getElementById('profileImage').classList.remove('hidden');
+                document.getElementById('profileInitials').classList.add('hidden');
+            } else {
+                const initials = getInitials(currentProfile.fullName || currentProfile.username);
+                document.getElementById('profileInitials').textContent = initials;
+            }
+        }
+
+        function getInitials(name) {
+            if (!name) return 'U';
+            const parts = name.split(' ');
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            }
+            return name.charAt(0).toUpperCase();
+        }
+
+        function switchTab(event, tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.tab-btn').classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveProfile();
+        });
+
+        document.getElementById('addressForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveProfile();
+        });
+
+        document.getElementById('preferencesForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveProfile();
+        });
+
+        async function saveProfile() {
+            const data = {
+                username: document.getElementById('username').value,
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                postalCode: document.getElementById('postalCode').value,
+                department: document.getElementById('department').value,
+                region: document.getElementById('region').value,
+                country: 'France',
+                language: document.getElementById('language').value,
+                timezone: document.getElementById('timezone').value,
+                dateFormat: document.getElementById('dateFormat').value,
+                emailNotifications: document.getElementById('emailNotifications').checked,
+                smsNotifications: document.getElementById('smsNotifications').checked
+            };
+
+            try {
+                const response = await fetch('/api/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    await Swal.fire({
+                        title: 'Success!',
+                        text: 'Profile updated successfully',
+                        icon: 'success',
+                        confirmButtonColor: '#f59e0b',
+                        timer: 2000
+                    });
+                    currentProfile = await response.json();
+                    populateFields();
+                } else {
+                    Swal.fire('Error', 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                Swal.fire('Error', 'An error occurred', 'error');
+            }
+        }
+
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                Swal.fire('Error', 'Passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/profile/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    await Swal.fire({
+                        title: 'Success!',
+                        text: 'Password changed successfully',
+                        icon: 'success',
+                        confirmButtonColor: '#f59e0b',
+                        timer: 2000
+                    });
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    Swal.fire('Error', result.error || 'Failed to change password', 'error');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+                Swal.fire('Error', 'An error occurred', 'error');
+            }
+        });
+
+        async function uploadProfileImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    Swal.fire('Error', 'File size must not exceed 2MB', 'error');
+                    return;
+                }
+                if (!file.type.startsWith('image/')) {
+                    Swal.fire('Error', 'Only images are allowed', 'error');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('image', file);
+
+                try {
+                    Swal.fire({
+                        title: 'Uploading...',
+                        text: 'Please wait',
+                        allowOutsideClick: false,
+                        didOpen: () => { Swal.showLoading(); }
+                    });
+
+                    const response = await fetch('/api/profile/upload-image', {
+                        method: 'POST',
+                        credentials: 'include',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    if (response.ok) {
+                        document.getElementById('profileImage').src = result.imageUrl;
+                        document.getElementById('profileImage').classList.remove('hidden');
+                        document.getElementById('profileInitials').classList.add('hidden');
+                        await Swal.fire({
+                            title: 'Success!',
+                            text: 'Profile image updated',
+                            icon: 'success',
+                            confirmButtonColor: '#f59e0b',
+                            timer: 2000
+                        });
+                    } else {
+                        Swal.fire('Error', result.error || 'Upload failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error uploading image:', error);
+                    Swal.fire('Error', 'An error occurred', 'error');
+                }
+            }
+        }
+
+        function logout() {
+            fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+                .then(() => { window.location.href = '/login'; });
+        }
+    </script>
+</body>
+</html>
+

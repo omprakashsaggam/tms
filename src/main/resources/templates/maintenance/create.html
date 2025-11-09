@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Maintenance Request - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen flex items-center justify-center py-12 px-4">
+        <div class="max-w-3xl w-full">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">Create Maintenance Request</h1>
+                    <a href="/maintenance" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="bi bi-arrow-left mr-2"></i>Back to List
+                    </a>
+                </div>
+
+                <form id="createMaintenanceForm" class="space-y-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Title *</label>
+                        <input type="text" id="title" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Description</label>
+                        <textarea id="description" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Property *</label>
+                            <select id="propertyId" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                <option value="">Select Property</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Tenant *</label>
+                            <select id="tenantId" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                <option value="">Select Tenant</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Priority *</label>
+                            <select id="priority" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Status *</label>
+                            <select id="status" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                <option value="OPEN" selected>Open</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="RESOLVED">Resolved</option>
+                                <option value="CLOSED">Closed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-8">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white font-bold py-3 rounded-lg hover:from-red-700 hover:to-red-800 transition">
+                            <i class="bi bi-plus-circle mr-2"></i>Create Request
+                        </button>
+                        <a href="/maintenance" class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="none">
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProperties();
+            loadTenants();
+        });
+
+        async function loadProperties() {
+            try {
+                const response = await fetch('/api/properties', { credentials: 'include' });
+                const properties = await response.json();
+
+                const select = document.getElementById('propertyId');
+                properties.forEach(property => {
+                    const option = document.createElement('option');
+                    option.value = property.id;
+                    option.textContent = property.propertyName;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading properties:', error);
+            }
+        }
+
+        async function loadTenants() {
+            try {
+                const response = await fetch('/api/tenants', { credentials: 'include' });
+                const tenants = await response.json();
+
+                const select = document.getElementById('tenantId');
+                tenants.forEach(tenant => {
+                    const option = document.createElement('option');
+                    option.value = tenant.id;
+                    option.textContent = `${tenant.firstName} ${tenant.lastName}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading tenants:', error);
+            }
+        }
+
+        document.getElementById('createMaintenanceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const data = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value || null,
+                propertyId: parseInt(document.getElementById('propertyId').value),
+                tenantId: parseInt(document.getElementById('tenantId').value),
+                priority: document.getElementById('priority').value,
+                status: document.getElementById('status').value
+            };
+
+            try {
+                const response = await fetch('/api/maintenance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Maintenance request created successfully!');
+                    window.location.href = '/maintenance';
+                } else {
+                    const error = await response.text();
+                    alert('Failed to create request: ' + error);
+                }
+            } catch (error) {
+                console.error('Error creating request:', error);
+                alert('Failed to create request. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>
+

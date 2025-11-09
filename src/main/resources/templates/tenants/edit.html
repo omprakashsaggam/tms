@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Tenant - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen flex items-center justify-center py-12 px-4">
+        <div class="max-w-3xl w-full">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">Edit Tenant</h1>
+                    <a href="/tenants" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="bi bi-arrow-left mr-2"></i>Back to List
+                    </a>
+                </div>
+
+                <form id="editTenantForm" class="space-y-6">
+                    <input type="hidden" id="tenantId">
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">First Name *</label>
+                            <input type="text" id="firstName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Last Name *</label>
+                            <input type="text" id="lastName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Email *</label>
+                            <input type="email" id="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Phone Number *</label>
+                            <input type="tel" id="phoneNumber" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Property</label>
+                        <select id="propertyId" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select Property</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Monthly Rent (€)</label>
+                            <input type="number" id="monthlyRent" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Deposit Amount (€)</label>
+                            <input type="number" id="depositAmount" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Move-In Date</label>
+                            <input type="date" id="moveInDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Status</label>
+                            <select id="status" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="ACTIVE">Active</option>
+                                <option value="INACTIVE">Inactive</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="TERMINATED">Terminated</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-8">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition">
+                            <i class="bi bi-save mr-2"></i>Save Changes
+                        </button>
+                        <a href="/tenants" class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tenantId = window.location.pathname.split('/').pop();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTenantData();
+            loadProperties();
+        });
+
+        async function loadTenantData() {
+            try {
+                const response = await fetch(`/api/tenants/${tenantId}`, { credentials: 'include' });
+                const tenant = await response.json();
+
+                document.getElementById('tenantId').value = tenant.id;
+                document.getElementById('firstName').value = tenant.firstName;
+                document.getElementById('lastName').value = tenant.lastName;
+                document.getElementById('email').value = tenant.email;
+                document.getElementById('phoneNumber').value = tenant.phoneNumber;
+                document.getElementById('propertyId').value = tenant.propertyId || '';
+                document.getElementById('monthlyRent').value = tenant.monthlyRent || '';
+                document.getElementById('depositAmount').value = tenant.depositAmount || '';
+                document.getElementById('moveInDate').value = tenant.moveInDate || '';
+                document.getElementById('status').value = tenant.status || 'ACTIVE';
+            } catch (error) {
+                console.error('Error loading tenant:', error);
+                alert('Failed to load tenant data');
+            }
+        }
+
+        async function loadProperties() {
+            try {
+                const response = await fetch('/api/properties', { credentials: 'include' });
+                const properties = await response.json();
+
+                const select = document.getElementById('propertyId');
+                properties.forEach(property => {
+                    const option = document.createElement('option');
+                    option.value = property.id;
+
+                    const current = property.currentTenantCount || 0;
+                    const max = property.maxTenants || 1;
+                    const available = property.available;
+
+                    if (available) {
+                        option.textContent = `${property.propertyName} - (${current}/${max} tenants)`;
+                    } else {
+                        option.textContent = `${property.propertyName} - (FULL - ${current}/${max})`;
+                        // Don't disable if it's the current property
+                        const currentPropertyId = document.getElementById('propertyId').value;
+                        if (property.id != currentPropertyId) {
+                            option.disabled = true;
+                            option.style.color = '#999';
+                        }
+                    }
+
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading properties:', error);
+            }
+        }
+
+        document.getElementById('editTenantForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                propertyId: document.getElementById('propertyId').value || null,
+                monthlyRent: parseFloat(document.getElementById('monthlyRent').value) || null,
+                depositAmount: parseFloat(document.getElementById('depositAmount').value) || null,
+                moveInDate: document.getElementById('moveInDate').value || null,
+                status: document.getElementById('status').value
+            };
+
+            try {
+                const response = await fetch(`/api/tenants/${tenantId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Tenant updated successfully!');
+                    window.location.href = '/tenants';
+                } else {
+                    alert('Failed to update tenant');
+                }
+            } catch (error) {
+                console.error('Error updating tenant:', error);
+                alert('Failed to update tenant');
+            }
+        });
+    </script>
+</body>
+</html>
+

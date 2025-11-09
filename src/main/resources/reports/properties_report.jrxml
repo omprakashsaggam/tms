@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="properties_report" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+
+    <parameter name="reportTitle" class="java.lang.String" isForPrompting="false">
+        <defaultValueExpression><![CDATA["Properties Report"]]></defaultValueExpression>
+    </parameter>
+    <parameter name="reportDate" class="java.lang.String"/>
+    <parameter name="totalProperties" class="java.lang.Integer"/>
+    <parameter name="availableProperties" class="java.lang.Integer"/>
+    <parameter name="totalRentValue" class="java.lang.Double"/>
+
+    <field name="id" class="java.lang.Long"/>
+    <field name="propertyName" class="java.lang.String"/>
+    <field name="propertyType" class="com.tnt.tenantmanagementsystem.entity.PropertyType"/>
+    <field name="address" class="java.lang.String"/>
+    <field name="city" class="java.lang.String"/>
+    <field name="bedrooms" class="java.lang.Integer"/>
+    <field name="bathrooms" class="java.lang.Integer"/>
+    <field name="area" class="java.lang.Double"/>
+    <field name="rentAmount" class="java.lang.Double"/>
+    <field name="available" class="java.lang.Boolean"/>
+    <field name="currentTenantCount" class="java.lang.Integer"/>
+    <field name="maxTenants" class="java.lang.Integer"/>
+
+    <variable name="totalRent" class="java.lang.Double" calculation="Sum">
+        <variableExpression><![CDATA[$F{rentAmount}]]></variableExpression>
+    </variable>
+
+    <title>
+        <band height="100">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="60" backcolor="#667EEA"/>
+                <graphicElement>
+                    <pen lineWidth="0"/>
+                </graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="10" y="10" width="500" height="30" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="22" isBold="true"/>
+                </textElement>
+                <text><![CDATA[TMS - Property Management Report]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="10" y="40" width="300" height="15" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Generated on: " + $P{reportDate}]]></textFieldExpression>
+            </textField>
+
+            <!-- Summary Boxes -->
+            <rectangle>
+                <reportElement x="0" y="70" width="180" height="25" backcolor="#10B981"/>
+                <graphicElement>
+                    <pen lineWidth="0"/>
+                </graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="72" width="100" height="10" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <text><![CDATA[Total Properties]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="5" y="82" width="170" height="12" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{totalProperties}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="190" y="70" width="180" height="25" backcolor="#3B82F6"/>
+                <graphicElement>
+                    <pen lineWidth="0"/>
+                </graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="195" y="72" width="100" height="10" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <text><![CDATA[Available Properties]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="195" y="82" width="170" height="12" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{availableProperties}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="380" y="70" width="200" height="25" backcolor="#F59E0B"/>
+                <graphicElement>
+                    <pen lineWidth="0"/>
+                </graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="385" y="72" width="150" height="10" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <text><![CDATA[Total Monthly Rent Value]]></text>
+            </staticText>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="385" y="82" width="190" height="12" forecolor="#FFFFFF"/>
+                <textElement>
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{totalRentValue}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="25">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="20" backcolor="#667EEA"/>
+                <graphicElement>
+                    <pen lineWidth="0"/>
+                </graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="2" width="30" height="16" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[ID]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="40" y="2" width="130" height="16" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Property Name]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="175" y="2" width="70" height="16" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Type]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="250" y="2" width="150" height="16" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Address]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="405" y="2" width="80" height="16" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[City]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="490" y="2" width="50" height="16" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Bed/Bath]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="545" y="2" width="50" height="16" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Area m²]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="600" y="2" width="70" height="16" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Rent (€)]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="675" y="2" width="60" height="16" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Status]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="740" y="2" width="60" height="16" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Occupancy]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="18" backcolor="#F9FAFB"/>
+                <graphicElement>
+                    <pen lineWidth="0.5" lineColor="#E5E7EB"/>
+                </graphicElement>
+            </rectangle>
+            <textField>
+                <reportElement x="5" y="2" width="30" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="40" y="2" width="130" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{propertyName}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="175" y="2" width="70" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{propertyType} != null ? $F{propertyType}.toString() : ""]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="250" y="2" width="150" height="14"/>
+                <textElement><font size="7"/></textElement>
+                <textFieldExpression><![CDATA[$F{address}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="405" y="2" width="80" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{city}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="490" y="2" width="50" height="14"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{bedrooms} + "/" + $F{bathrooms}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="545" y="2" width="50" height="14"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{area}]]></textFieldExpression>
+            </textField>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="600" y="2" width="70" height="14"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{rentAmount}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="675" y="2" width="60" height="14"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{available} ? "Available" : "Occupied"]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="740" y="2" width="60" height="14"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{currentTenantCount} + "/" + $F{maxTenants}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <summary>
+        <band height="50">
+            <line>
+                <reportElement x="600" y="5" width="200" height="1"/>
+                <graphicElement>
+                    <pen lineWidth="2" lineColor="#667EEA"/>
+                </graphicElement>
+            </line>
+            <staticText>
+                <reportElement x="500" y="10" width="95" height="20"/>
+                <textElement textAlignment="Right">
+                    <font size="11" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Total Rent:]]></text>
+            </staticText>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="600" y="10" width="70" height="20"/>
+                <textElement textAlignment="Right">
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{totalRent}]]></textFieldExpression>
+            </textField>
+
+            <textField>
+                <reportElement x="5" y="30" width="300" height="15"/>
+                <textElement>
+                    <font size="8" isItalic="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " - Generated by TMS Premium Property Management"]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>
+

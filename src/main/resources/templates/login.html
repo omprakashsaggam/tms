@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Tenant Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-card {
+            max-width: 450px;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-card">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-building text-primary" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">Login</h2>
+                        <p class="text-muted">Enter your credentials to continue</p>
+                    </div>
+
+                    <div id="alertMessage" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+                    </form>
+
+                    <div class="text-center">
+                        <hr>
+                        <small class="text-muted">
+                            Admin Login:<br>
+                            Username: admin<br>
+                            Password: admin123
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const alertDiv = document.getElementById('alertMessage');
+
+            try {
+                console.log('Attempting login...');
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password }),
+                    credentials: 'include' // Important: This ensures cookies are sent/received
+                });
+
+                console.log('Login response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Login successful, response data:', data);
+
+                    // Store in localStorage as backup (optional)
+                    localStorage.setItem('username', data.username);
+                    localStorage.setItem('roles', JSON.stringify(data.roles));
+
+                    // Check if cookie was set
+                    console.log('All cookies:', document.cookie);
+
+                    // JWT token is now stored in HttpOnly cookie automatically
+                    // Redirect to dashboard
+                    console.log('Redirecting to dashboard...');
+                    window.location.href = '/dashboard';
+                } else {
+                    const errorData = await response.text();
+                    console.error('Login failed:', errorData);
+                    alertDiv.textContent = errorData || 'Invalid username or password';
+                    alertDiv.classList.remove('d-none');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alertDiv.textContent = 'An error occurred. Please try again.';
+                alertDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
+

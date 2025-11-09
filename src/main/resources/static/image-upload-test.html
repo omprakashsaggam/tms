@@ -1,0 +1,560 @@
+iam using <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload Test - TMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .upload-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .preview {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border: 2px dashed #ddd;
+        }
+
+        .preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 5px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .code-block {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ Cloudinary Image Upload Test</h1>
+        <p class="subtitle">Tenant Management System - Media Upload Integration</p>
+
+        <!-- Login Section -->
+        <div class="upload-section">
+            <h2>🔐 Authentication</h2>
+            <div class="form-group">
+                <label for="token">JWT Token:</label>
+                <input type="text" id="token" placeholder="Enter your JWT token here">
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Get your token by logging in at <a href="/api/auth/login">/api/auth/login</a>
+                </small>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Property Image Upload -->
+            <div class="upload-section">
+                <h2>🏢 Property Image Upload</h2>
+                <form id="propertyForm">
+                    <div class="form-group">
+                        <label for="propertyId">Property ID:</label>
+                        <input type="number" id="propertyId" required placeholder="e.g., 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="propertyImage">Select Image:</label>
+                        <input type="file" id="propertyImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Upload Property Image</button>
+                    <div class="result" id="propertyResult"></div>
+                    <div class="preview" id="propertyPreview" style="display: none;">
+                        <p><strong>Uploaded Image:</strong></p>
+                        <img id="propertyImg" src="" alt="Property">
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tenant Profile Upload -->
+            <div class="upload-section">
+                <h2>👤 Tenant Profile Image</h2>
+                <form id="tenantProfileForm">
+                    <div class="form-group">
+                        <label for="tenantId">Tenant ID:</label>
+                        <input type="number" id="tenantId" required placeholder="e.g., 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="tenantProfileImage">Select Image:</label>
+                        <input type="file" id="tenantProfileImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Upload Profile Image</button>
+                    <div class="result" id="tenantProfileResult"></div>
+                    <div class="preview" id="tenantProfilePreview" style="display: none;">
+                        <p><strong>Uploaded Image:</strong></p>
+                        <img id="tenantProfileImg" src="" alt="Tenant Profile">
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tenant ID Proof Upload -->
+            <div class="upload-section">
+                <h2>🆔 Tenant ID Proof</h2>
+                <form id="tenantIdProofForm">
+                    <div class="form-group">
+                        <label for="tenantIdForProof">Tenant ID:</label>
+                        <input type="number" id="tenantIdForProof" required placeholder="e.g., 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="tenantIdProofImage">Select Document:</label>
+                        <input type="file" id="tenantIdProofImage" accept="image/*,application/pdf" required>
+                    </div>
+                    <button type="submit">Upload ID Proof</button>
+                    <div class="result" id="tenantIdProofResult"></div>
+                    <div class="preview" id="tenantIdProofPreview" style="display: none;">
+                        <p><strong>Uploaded Image:</strong></p>
+                        <img id="tenantIdProofImg" src="" alt="ID Proof">
+                    </div>
+                </form>
+            </div>
+
+            <!-- Maintenance Request Upload -->
+            <div class="upload-section">
+                <h2>🔧 Maintenance Issue Image</h2>
+                <form id="maintenanceForm">
+                    <div class="form-group">
+                        <label for="maintenanceId">Maintenance Request ID:</label>
+                        <input type="number" id="maintenanceId" required placeholder="e.g., 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceImage">Select Image:</label>
+                        <input type="file" id="maintenanceImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Upload Issue Image</button>
+                    <div class="result" id="maintenanceResult"></div>
+                    <div class="preview" id="maintenancePreview" style="display: none;">
+                        <p><strong>Uploaded Image:</strong></p>
+                        <img id="maintenanceImg" src="" alt="Maintenance Issue">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Generic Upload Section -->
+        <div class="upload-section" style="margin-top: 20px;">
+            <h2>📤 Generic Upload (Standalone)</h2>
+            <div class="grid">
+                <form id="genericPropertyForm">
+                    <h3 style="margin-bottom: 10px;">Property Image</h3>
+                    <div class="form-group">
+                        <input type="file" id="genericPropertyImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Upload</button>
+                    <div class="result" id="genericPropertyResult"></div>
+                </form>
+
+                <form id="genericMaintenanceForm">
+                    <h3 style="margin-bottom: 10px;">Maintenance Image</h3>
+                    <div class="form-group">
+                        <input type="file" id="genericMaintenanceImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Upload</button>
+                    <div class="result" id="genericMaintenanceResult"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+
+        function getToken() {
+            const token = document.getElementById('token').value.trim();
+            if (!token) {
+                alert('Please enter your JWT token first!');
+                return null;
+            }
+            return token;
+        }
+
+        function showResult(elementId, message, isSuccess) {
+            const result = document.getElementById(elementId);
+            result.textContent = message;
+            result.className = 'result ' + (isSuccess ? 'success' : 'error');
+            result.style.display = 'block';
+        }
+
+        function showPreview(imgId, previewId, url) {
+            document.getElementById(imgId).src = url;
+            document.getElementById(previewId).style.display = 'block';
+        }
+
+        // Property Image Upload
+        document.getElementById('propertyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = getToken();
+            if (!token) return;
+
+            const propertyId = document.getElementById('propertyId').value;
+            const file = document.getElementById('propertyImage').files[0];
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = 'Uploading... <span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/properties/${propertyId}/upload-image`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('propertyResult', `✓ Image uploaded successfully!`, true);
+                    showPreview('propertyImg', 'propertyPreview', data.imageUrl);
+                } else {
+                    showResult('propertyResult', `✗ Error: ${data.error || data.message}`, false);
+                }
+            } catch (error) {
+                showResult('propertyResult', `✗ Error: ${error.message}`, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload Property Image';
+            }
+        });
+
+        // Tenant Profile Upload
+        document.getElementById('tenantProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = getToken();
+            if (!token) return;
+
+            const tenantId = document.getElementById('tenantId').value;
+            const file = document.getElementById('tenantProfileImage').files[0];
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = 'Uploading... <span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/tenants/${tenantId}/upload-profile-image`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('tenantProfileResult', `✓ Profile image uploaded successfully!`, true);
+                    showPreview('tenantProfileImg', 'tenantProfilePreview', data.profileImageUrl);
+                } else {
+                    showResult('tenantProfileResult', `✗ Error: ${data.error || data.message}`, false);
+                }
+            } catch (error) {
+                showResult('tenantProfileResult', `✗ Error: ${error.message}`, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload Profile Image';
+            }
+        });
+
+        // Tenant ID Proof Upload
+        document.getElementById('tenantIdProofForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = getToken();
+            if (!token) return;
+
+            const tenantId = document.getElementById('tenantIdForProof').value;
+            const file = document.getElementById('tenantIdProofImage').files[0];
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = 'Uploading... <span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/tenants/${tenantId}/upload-idproof`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('tenantIdProofResult', `✓ ID proof uploaded successfully!`, true);
+                    showPreview('tenantIdProofImg', 'tenantIdProofPreview', data.idProofImageUrl);
+                } else {
+                    showResult('tenantIdProofResult', `✗ Error: ${data.error || data.message}`, false);
+                }
+            } catch (error) {
+                showResult('tenantIdProofResult', `✗ Error: ${error.message}`, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload ID Proof';
+            }
+        });
+
+        // Maintenance Image Upload
+        document.getElementById('maintenanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = getToken();
+            if (!token) return;
+
+            const maintenanceId = document.getElementById('maintenanceId').value;
+            const file = document.getElementById('maintenanceImage').files[0];
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = 'Uploading... <span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/maintenance-requests/${maintenanceId}/upload-image`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('maintenanceResult', `✓ Issue image uploaded successfully!`, true);
+                    showPreview('maintenanceImg', 'maintenancePreview', data.imageUrl);
+                } else {
+                    showResult('maintenanceResult', `✗ Error: ${data.error || data.message}`, false);
+                }
+            } catch (error) {
+                showResult('maintenanceResult', `✗ Error: ${error.message}`, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload Issue Image';
+            }
+        });
+
+        // Generic Property Upload
+        document.getElementById('genericPropertyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = getToken();
+            if (!token) return;
+
+            const file = document.getElementById('genericPropertyImage').files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = 'Uploading... <span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/upload/property`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('genericPropertyResult', `✓ ${data.message}\nURL: ${data.imageUrl}`, true);
+                } else {
+                    showResult('genericPropertyResult', `✗ Error: ${data.error || data.message}`, false);
+                }
+            } catch (error) {
+                showResult('genericPropertyResult', `✗ Error: ${error.message}`, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload';
+            }
+        });
+
+        // Generic Maintenance Upload
+        document.getElementById('genericMaintenanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = getToken();
+            if (!token) return;
+
+            const file = document.getElementById('genericMaintenanceImage').files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = 'Uploading... <span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/upload/maintenance`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('genericMaintenanceResult', `✓ ${data.message}\nURL: ${data.imageUrl}`, true);
+                } else {
+                    showResult('genericMaintenanceResult', `✗ Error: ${data.error || data.message}`, false);
+                }
+            } catch (error) {
+                showResult('genericMaintenanceResult', `✗ Error: ${error.message}`, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload';
+            }
+        });
+    </script>
+</body>
+</html>
+

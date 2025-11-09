@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stripe Payment - Tenant Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Make a Payment with Stripe</h3>
+                </div>
+                <div class="card-body">
+                    <form id="payment-form">
+                        <div class="mb-3">
+                            <label for="tenantId" class="form-label">Tenant ID (Optional)</label>
+                            <input type="number" class="form-control" id="tenantId"
+                                   placeholder="Enter tenant ID">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Amount (€)</label>
+                            <input type="number" class="form-control" id="amount"
+                                   placeholder="Enter amount" required step="0.01" min="0.50">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <input type="text" class="form-control" id="description"
+                                   placeholder="e.g., Rent Payment for January 2025">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="currency" class="form-label">Currency</label>
+                            <select class="form-select" id="currency">
+                                <option value="usd" selected>USD - US Dollar</option>
+                                <option value="eur">EUR - Euro</option>
+                                <option value="gbp">GBP - British Pound</option>
+                                <option value="cad">CAD - Canadian Dollar</option>
+                            </select>
+                        </div>
+
+                        <div id="card-element" class="form-control mb-3" style="height: 40px; padding-top: 10px;">
+                            <!-- Stripe Card Element will be inserted here -->
+                        </div>
+
+                        <div id="card-errors" class="alert alert-danger d-none" role="alert"></div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="submit-button">
+                            <span id="button-text">Pay Now</span>
+                            <span id="spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        </button>
+                    </form>
+
+                    <div id="payment-message" class="alert mt-3 d-none"></div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Test Card Numbers</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Success:</strong> 4242 4242 4242 4242</p>
+                    <p class="mb-2"><strong>Requires Authentication:</strong> 4000 0025 0000 3155</p>
+                    <p class="mb-2"><strong>Declined:</strong> 4000 0000 0000 9995</p>
+                    <p class="mb-0"><small class="text-muted">Use any future expiry date, any 3-digit CVC, and any 5-digit postal code</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize Stripe
+    const stripe = Stripe('pk_test_YOUR_PUBLISHABLE_KEY'); // Replace with your publishable key
+
+    // Create card element
+    const elements = stripe.elements();
+    const cardElement = elements.create('card');
+    cardElement.mount('#card-element');
+
+    // Handle form submission
+    const form = document.getElementById('payment-form');
+    const submitButton = document.getElementById('submit-button');
+    const buttonText = document.getElementById('button-text');
+    const spinner = document.getElementById('spinner');
+    const cardErrors = document.getElementById('card-errors');
+    const paymentMessage = document.getElementById('payment-message');
+
+    cardElement.on('change', function(event) {
+        if (event.error) {
+            cardErrors.textContent = event.error.message;
+            cardErrors.classList.remove('d-none');
+        } else {
+            cardErrors.classList.add('d-none');
+        }
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Disable submit button and show spinner
+        submitButton.disabled = true;
+        buttonText.classList.add('d-none');
+        spinner.classList.remove('d-none');
+        paymentMessage.classList.add('d-none');
+
+        const amount = parseFloat(document.getElementById('amount').value);
+        const tenantId = document.getElementById('tenantId').value;
+        const description = document.getElementById('description').value;
+        const currency = document.getElementById('currency').value;
+
+        try {
+            // Create payment intent
+            const response = await fetch('/api/stripe/payment-intent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    amount: amount,
+                    currency: currency,
+                    description: description,
+                    tenantId: tenantId ? parseInt(tenantId) : null
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message);
+            }
+
+            // Confirm payment with card details
+            const { error, paymentIntent } = await stripe.confirmCardPayment(
+                data.clientSecret,
+                {
+                    payment_method: {
+                        card: cardElement,
+                    }
+                }
+            );
+
+            if (error) {
+                // Show error to customer
+                paymentMessage.textContent = error.message;
+                paymentMessage.classList.remove('d-none', 'alert-success');
+                paymentMessage.classList.add('alert-danger');
+            } else if (paymentIntent.status === 'succeeded') {
+                // Payment successful
+                paymentMessage.textContent = `Payment successful! Payment ID: ${paymentIntent.id}`;
+                paymentMessage.classList.remove('d-none', 'alert-danger');
+                paymentMessage.classList.add('alert-success');
+                form.reset();
+            }
+        } catch (error) {
+            paymentMessage.textContent = error.message || 'An error occurred';
+            paymentMessage.classList.remove('d-none', 'alert-success');
+            paymentMessage.classList.add('alert-danger');
+        } finally {
+            // Re-enable submit button and hide spinner
+            submitButton.disabled = false;
+            buttonText.classList.remove('d-none');
+            spinner.classList.add('d-none');
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

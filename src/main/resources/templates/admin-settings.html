@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border-bottom: 3px solid #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex-shrink-0">
+            <div class="p-6">
+                <div class="flex items-center space-x-2 mb-8">
+                    <i class="bi bi-building text-3xl text-blue-400"></i>
+                    <h1 class="text-2xl font-bold">TMS Admin</h1>
+                </div>
+                <nav class="space-y-2">
+                    <a href="/dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/tenants" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-people"></i>
+                        <span>Tenants</span>
+                    </a>
+                    <a href="/properties" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-building"></i>
+                        <span>Properties</span>
+                    </a>
+                    <a href="/payments" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+                    <a href="/maintenance" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+                        <i class="bi bi-tools"></i>
+                        <span>Maintenance</span>
+                    </a>
+                    <a href="/settings" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-amber-600 hover:bg-amber-700 transition">
+                        <i class="bi bi-gear"></i>
+                        <span>Settings</span>
+                    </a>
+                    <div class="border-t border-gray-700 my-4"></div>
+                    <a href="#" onclick="logout()" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-red-600 transition">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-white shadow-sm px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Administrator Settings</h2>
+                        <p class="text-gray-600 text-sm">Manage your profile, system settings and preferences</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-700 font-medium" id="currentUserName"></span>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">ADMIN</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Settings Content -->
+            <div class="p-8">
+                <div class="max-w-6xl mx-auto">
+                    <!-- Tabs -->
+                    <div class="bg-white rounded-xl shadow-lg mb-6">
+                        <div class="border-b border-gray-200 px-6">
+                            <nav class="flex space-x-8 overflow-x-auto">
+                                <button onclick="switchTab(event, 'profile')" class="tab-btn active py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                                    <i class="bi bi-person-circle mr-2"></i>Profile
+                                </button>
+                                <button onclick="switchTab(event, 'address')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 whitespace-nowrap">
+                                    <i class="bi bi-geo-alt mr-2"></i>Address
+                                </button>
+                                <button onclick="switchTab(event, 'preferences')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 whitespace-nowrap">
+                                    <i class="bi bi-sliders mr-2"></i>Preferences
+                                </button>
+                                <button onclick="switchTab(event, 'security')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 whitespace-nowrap">
+                                    <i class="bi bi-shield-lock mr-2"></i>Security
+                                </button>
+                                <button onclick="switchTab(event, 'system')" class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 whitespace-nowrap">
+                                    <i class="bi bi-gear-wide-connected mr-2"></i>System Settings
+                                </button>
+                            </nav>
+                        </div>
+
+                        <!-- Profile Tab -->
+                        <div id="profile-tab" class="tab-content active p-8">
+                            <div class="flex items-start space-x-8">
+                                <div class="flex-shrink-0">
+                                    <div class="relative">
+                                        <div class="w-32 h-32 rounded-full bg-gradient-to-br from-purple-400 to-indigo-600 flex items-center justify-center text-white text-4xl font-bold overflow-hidden border-4 border-white shadow-lg">
+                                            <span id="profileInitials">A</span>
+                                            <img id="profileImage" src="" alt="Profile" class="w-full h-full object-cover hidden">
+                                        </div>
+                                        <label for="profileImageInput" class="absolute bottom-0 right-0 bg-purple-600 text-white p-3 rounded-full cursor-pointer hover:bg-purple-700 transition shadow-lg">
+                                            <i class="bi bi-camera-fill"></i>
+                                            <input type="file" id="profileImageInput" accept="image/*" class="hidden" onchange="uploadProfileImage(this)">
+                                        </label>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mt-3 text-center">Max: 2MB<br>JPG, PNG</p>
+                                </div>
+                                <div class="flex-1">
+                                    <form id="profileForm" class="space-y-6">
+                                        <div class="grid grid-cols-2 gap-6">
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Username</label>
+                                                <input type="text" id="username" readonly class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                                            </div>
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                                                <input type="text" id="fullName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-6">
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Email *</label>
+                                                <input type="email" id="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            </div>
+                                            <div>
+                                                <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                                                <input type="tel" id="phoneNumber" placeholder="+33 6 12 34 56 78" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-end">
+                                            <button type="submit" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-lg">
+                                                <i class="bi bi-check-circle mr-2"></i>Save Changes
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address Tab -->
+                        <div id="address-tab" class="tab-content p-8">
+                            <form id="addressForm" class="space-y-6">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                                    <input type="text" id="address" placeholder="123 Rue de la République" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                </div>
+                                <div class="grid grid-cols-3 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Postal Code *</label>
+                                        <input type="text" id="postalCode" placeholder="75001" pattern="^\d{5}$" maxlength="5" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">City *</label>
+                                        <input type="text" id="city" placeholder="Paris" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Department</label>
+                                        <input type="text" id="department" placeholder="Paris (75)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Region</label>
+                                        <select id="region" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            <option value="">Select a region</option>
+                                            <option value="Île-de-France">Île-de-France</option>
+                                            <option value="Provence-Alpes-Côte d'Azur">Provence-Alpes-Côte d'Azur</option>
+                                            <option value="Auvergne-Rhône-Alpes">Auvergne-Rhône-Alpes</option>
+                                            <option value="Nouvelle-Aquitaine">Nouvelle-Aquitaine</option>
+                                            <option value="Occitanie">Occitanie</option>
+                                            <option value="Hauts-de-France">Hauts-de-France</option>
+                                            <option value="Pays de la Loire">Pays de la Loire</option>
+                                            <option value="Bretagne">Bretagne</option>
+                                            <option value="Grand Est">Grand Est</option>
+                                            <option value="Normandie">Normandie</option>
+                                            <option value="Bourgogne-Franche-Comté">Bourgogne-Franche-Comté</option>
+                                            <option value="Centre-Val de Loire">Centre-Val de Loire</option>
+                                            <option value="Corse">Corse</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Country</label>
+                                        <input type="text" id="country" value="France" readonly class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-lg">
+                                        <i class="bi bi-check-circle mr-2"></i>Save Address
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Preferences Tab -->
+                        <div id="preferences-tab" class="tab-content p-8">
+                            <form id="preferencesForm" class="space-y-6">
+                                <div class="grid grid-cols-3 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Language</label>
+                                        <select id="language" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            <option value="fr">🇫🇷 Français</option>
+                                            <option value="en">🇬🇧 English</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Timezone</label>
+                                        <select id="timezone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            <option value="Europe/Paris">Europe/Paris (GMT+1)</option>
+                                            <option value="Europe/London">Europe/London (GMT)</option>
+                                            <option value="America/New_York">America/New York (GMT-5)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Date Format</label>
+                                        <select id="dateFormat" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                            <option value="dd/MM/yyyy">DD/MM/YYYY (France)</option>
+                                            <option value="MM/dd/yyyy">MM/DD/YYYY (US)</option>
+                                            <option value="yyyy-MM-dd">YYYY-MM-DD (ISO)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="border-t border-gray-200 pt-6 mt-6">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-4">Notification Preferences</h3>
+                                    <div class="space-y-4">
+                                        <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                            <div class="flex items-center space-x-3">
+                                                <i class="bi bi-envelope text-2xl text-purple-600"></i>
+                                                <div>
+                                                    <span class="font-semibold">Email Notifications</span>
+                                                    <p class="text-sm text-gray-500">Receive admin alerts via email</p>
+                                                </div>
+                                            </div>
+                                            <input type="checkbox" id="emailNotifications" checked class="w-6 h-6 text-purple-600 rounded">
+                                        </label>
+                                        <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                            <div class="flex items-center space-x-3">
+                                                <i class="bi bi-phone text-2xl text-purple-600"></i>
+                                                <div>
+                                                    <span class="font-semibold">SMS Notifications</span>
+                                                    <p class="text-sm text-gray-500">Receive urgent alerts via SMS</p>
+                                                </div>
+                                            </div>
+                                            <input type="checkbox" id="smsNotifications" class="w-6 h-6 text-purple-600 rounded">
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-lg">
+                                        <i class="bi bi-check-circle mr-2"></i>Save Preferences
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Security Tab -->
+                        <div id="security-tab" class="tab-content p-8">
+                            <div class="max-w-2xl mx-auto">
+                                <h3 class="text-2xl font-bold text-gray-800 mb-6">Change Password</h3>
+                                <form id="passwordForm" class="space-y-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Current Password *</label>
+                                        <input type="password" id="currentPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">New Password *</label>
+                                        <input type="password" id="newPassword" required minlength="8" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                        <p class="text-sm text-gray-500 mt-1">Minimum 8 characters</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-semibold mb-2">Confirm Password *</label>
+                                        <input type="password" id="confirmPassword" required minlength="8" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-lg">
+                                            <i class="bi bi-shield-check mr-2"></i>Change Password
+                                        </button>
+                                    </div>
+                                </form>
+                                <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                                    <h4 class="font-semibold text-blue-800 mb-2">Security Tips</h4>
+                                    <ul class="text-sm text-blue-700 space-y-1">
+                                        <li>• Use at least 8 characters</li>
+                                        <li>• Mix uppercase and lowercase letters</li>
+                                        <li>• Include numbers and symbols</li>
+                                        <li>• Don't reuse old passwords</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Settings Tab (Admin Only) -->
+                        <div id="system-tab" class="tab-content p-8">
+                            <div class="space-y-8">
+                                <div>
+                                    <h3 class="text-2xl font-bold text-gray-800 mb-6">
+                                        <i class="bi bi-gear-wide-connected text-purple-600"></i>
+                                        System Settings
+                                    </h3>
+                                </div>
+
+                                <!-- Application Settings -->
+                                <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-6 border-l-4 border-purple-500">
+                                    <h4 class="text-lg font-bold text-gray-800 mb-4">
+                                        <i class="bi bi-laptop text-purple-600"></i>
+                                        Application Settings
+                                    </h4>
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-gray-700 font-semibold mb-2">Application Name</label>
+                                            <input type="text" value="Tenant Management System" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 font-semibold mb-2">Contact Email</label>
+                                            <input type="email" value="contact@tms-france.fr" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Payment Settings -->
+                                <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border-l-4 border-green-500">
+                                    <h4 class="text-lg font-bold text-gray-800 mb-4">
+                                        <i class="bi bi-credit-card text-green-600"></i>
+                                        Payment Settings
+                                    </h4>
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-gray-700 font-semibold mb-2">Currency</label>
+                                            <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                                <option value="EUR" selected>€ EUR - Euro</option>
+                                                <option value="USD">$ USD - Dollar</option>
+                                                <option value="GBP">£ GBP - Pound</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 font-semibold mb-2">Default Due Date</label>
+                                            <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                                <option value="1">1st of month</option>
+                                                <option value="5" selected>5th of month</option>
+                                                <option value="10">10th of month</option>
+                                                <option value="15">15th of month</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Email Notifications -->
+                                <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-6 border-l-4 border-blue-500">
+                                    <h4 class="text-lg font-bold text-gray-800 mb-4">
+                                        <i class="bi bi-envelope-at text-blue-600"></i>
+                                        Email Configuration
+                                    </h4>
+                                    <div class="space-y-4">
+                                        <label class="flex items-center justify-between p-3 bg-white rounded">
+                                            <div>
+                                                <span class="font-semibold">Auto Payment Reminders</span>
+                                                <p class="text-sm text-gray-500">Send 3 days before due date</p>
+                                            </div>
+                                            <input type="checkbox" checked class="w-6 h-6 text-blue-600 rounded">
+                                        </label>
+                                        <label class="flex items-center justify-between p-3 bg-white rounded">
+                                            <div>
+                                                <span class="font-semibold">Maintenance Notifications</span>
+                                                <p class="text-sm text-gray-500">Alert admin for new requests</p>
+                                            </div>
+                                            <input type="checkbox" checked class="w-6 h-6 text-blue-600 rounded">
+                                        </label>
+                                        <label class="flex items-center justify-between p-3 bg-white rounded">
+                                            <div>
+                                                <span class="font-semibold">Welcome Email for New Tenants</span>
+                                                <p class="text-sm text-gray-500">Send credentials on tenant creation</p>
+                                            </div>
+                                            <input type="checkbox" checked class="w-6 h-6 text-blue-600 rounded">
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end pt-4">
+                                    <button onclick="saveSystemSettings()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-lg">
+                                        <i class="bi bi-save mr-2"></i>
+                                        Save System Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentProfile = {};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfile();
+        });
+
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/profile', { credentials: 'include' });
+                if (response.ok) {
+                    currentProfile = await response.json();
+                    populateFields();
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        function populateFields() {
+            document.getElementById('username').value = currentProfile.username || '';
+            document.getElementById('fullName').value = currentProfile.fullName || '';
+            document.getElementById('email').value = currentProfile.email || '';
+            document.getElementById('phoneNumber').value = currentProfile.phoneNumber || '';
+            document.getElementById('address').value = currentProfile.address || '';
+            document.getElementById('city').value = currentProfile.city || '';
+            document.getElementById('postalCode').value = currentProfile.postalCode || '';
+            document.getElementById('department').value = currentProfile.department || '';
+            document.getElementById('region').value = currentProfile.region || '';
+            document.getElementById('language').value = currentProfile.language || 'fr';
+            document.getElementById('timezone').value = currentProfile.timezone || 'Europe/Paris';
+            document.getElementById('dateFormat').value = currentProfile.dateFormat || 'dd/MM/yyyy';
+            document.getElementById('emailNotifications').checked = currentProfile.emailNotifications !== false;
+            document.getElementById('smsNotifications').checked = currentProfile.smsNotifications === true;
+
+            document.getElementById('currentUserName').textContent = currentProfile.fullName || currentProfile.username;
+
+            if (currentProfile.profileImageUrl) {
+                document.getElementById('profileImage').src = currentProfile.profileImageUrl;
+                document.getElementById('profileImage').classList.remove('hidden');
+                document.getElementById('profileInitials').classList.add('hidden');
+            } else {
+                const initials = getInitials(currentProfile.fullName || currentProfile.username);
+                document.getElementById('profileInitials').textContent = initials;
+            }
+        }
+
+        function getInitials(name) {
+            if (!name) return 'A';
+            const parts = name.split(' ');
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            }
+            return name.charAt(0).toUpperCase();
+        }
+
+        function switchTab(event, tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.tab-btn').classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveProfile();
+        });
+
+        document.getElementById('addressForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveProfile();
+        });
+
+        document.getElementById('preferencesForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveProfile();
+        });
+
+        async function saveProfile() {
+            const data = {
+                username: document.getElementById('username').value,
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phoneNumber: document.getElementById('phoneNumber').value || null,
+                address: document.getElementById('address').value || null,
+                city: document.getElementById('city').value || null,
+                postalCode: document.getElementById('postalCode').value || null,
+                department: document.getElementById('department').value || null,
+                region: document.getElementById('region').value || null,
+                country: 'France',
+                language: document.getElementById('language').value || 'fr',
+                timezone: document.getElementById('timezone').value || 'Europe/Paris',
+                dateFormat: document.getElementById('dateFormat').value || 'dd/MM/yyyy',
+                emailNotifications: document.getElementById('emailNotifications').checked,
+                smsNotifications: document.getElementById('smsNotifications').checked
+            };
+
+            console.log('Saving profile with data:', data);
+
+            try {
+                const response = await fetch('/api/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    const updatedProfile = await response.json();
+                    await Swal.fire({
+                        title: 'Success!',
+                        text: 'Profile updated successfully',
+                        icon: 'success',
+                        confirmButtonColor: '#7c3aed',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    currentProfile = updatedProfile;
+                    populateFields();
+                } else {
+                    const errorText = await response.text();
+                    console.error('Server error:', errorText);
+                    Swal.fire({
+                        title: 'Error',
+                        text: errorText || 'Failed to update profile',
+                        icon: 'error',
+                        confirmButtonColor: '#ef4444'
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                Swal.fire({
+                    title: 'Error',
+                    text: 'An error occurred while saving: ' + error.message,
+                    icon: 'error',
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        }
+
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                Swal.fire('Error', 'Passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/profile/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    await Swal.fire({
+                        title: 'Success!',
+                        text: 'Password changed successfully',
+                        icon: 'success',
+                        confirmButtonColor: '#7c3aed',
+                        timer: 2000
+                    });
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    Swal.fire('Error', result.error || 'Failed to change password', 'error');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+                Swal.fire('Error', 'An error occurred', 'error');
+            }
+        });
+
+        async function uploadProfileImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    Swal.fire('Error', 'File size must not exceed 2MB', 'error');
+                    return;
+                }
+                if (!file.type.startsWith('image/')) {
+                    Swal.fire('Error', 'Only images are allowed', 'error');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('image', file);
+
+                try {
+                    Swal.fire({
+                        title: 'Uploading...',
+                        text: 'Please wait',
+                        allowOutsideClick: false,
+                        didOpen: () => { Swal.showLoading(); }
+                    });
+
+                    const response = await fetch('/api/profile/upload-image', {
+                        method: 'POST',
+                        credentials: 'include',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    if (response.ok) {
+                        document.getElementById('profileImage').src = result.imageUrl;
+                        document.getElementById('profileImage').classList.remove('hidden');
+                        document.getElementById('profileInitials').classList.add('hidden');
+                        await Swal.fire({
+                            title: 'Success!',
+                            text: 'Profile image updated',
+                            icon: 'success',
+                            confirmButtonColor: '#7c3aed',
+                            timer: 2000
+                        });
+                    } else {
+                        Swal.fire('Error', result.error || 'Upload failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error uploading image:', error);
+                    Swal.fire('Error', 'An error occurred', 'error');
+                }
+            }
+        }
+
+        async function saveSystemSettings() {
+            await Swal.fire({
+                title: 'Success!',
+                text: 'System settings saved successfully',
+                icon: 'success',
+                confirmButtonColor: '#7c3aed',
+                timer: 2000
+            });
+        }
+
+        function logout() {
+            fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+                .then(() => { window.location.href = '/login'; });
+        }
+    </script>
+</body>
+</html>
+

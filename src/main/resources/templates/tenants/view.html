@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Tenant - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen py-12 px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">Tenant Details</h1>
+                    <div class="flex gap-3">
+                        <a href="#" onclick="editTenant()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                            <i class="bi bi-pencil mr-2"></i>Edit
+                        </a>
+                        <a href="/tenants" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                            <i class="bi bi-arrow-left mr-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+
+                <div id="tenantDetails" class="space-y-6">
+                    <!-- Loading state -->
+                    <div class="text-center py-12">
+                        <i class="bi bi-hourglass-split text-4xl text-gray-400 animate-spin"></i>
+                        <p class="text-gray-600 mt-4">Loading tenant details...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tenantId = window.location.pathname.split('/').pop();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTenantData();
+        });
+
+        async function loadTenantData() {
+            try {
+                const response = await fetch(`/api/tenants/${tenantId}`, { credentials: 'include' });
+                const tenant = await response.json();
+
+                const detailsHtml = `
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">First Name</label>
+                            <p class="text-lg text-gray-800 mt-1">${tenant.firstName}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Last Name</label>
+                            <p class="text-lg text-gray-800 mt-1">${tenant.lastName}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Email</label>
+                            <p class="text-lg text-gray-800 mt-1">
+                                <a href="mailto:${tenant.email}" class="text-blue-600 hover:underline">${tenant.email}</a>
+                            </p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Phone Number</label>
+                            <p class="text-lg text-gray-800 mt-1">${tenant.phoneNumber || 'N/A'}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Property</label>
+                            <p class="text-lg text-gray-800 mt-1">${tenant.propertyName || 'Not Assigned'}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Status</label>
+                            <p class="text-lg mt-1">
+                                <span class="px-3 py-1 rounded-full text-sm font-semibold ${getStatusClass(tenant.status)}">${tenant.status}</span>
+                            </p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Monthly Rent</label>
+                            <p class="text-lg text-green-600 font-bold mt-1">€${tenant.monthlyRent ? parseFloat(tenant.monthlyRent).toFixed(2) : 'N/A'}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Deposit Amount</label>
+                            <p class="text-lg text-gray-800 mt-1">€${tenant.depositAmount ? parseFloat(tenant.depositAmount).toFixed(2) : 'N/A'}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Move-In Date</label>
+                            <p class="text-lg text-gray-800 mt-1">${tenant.moveInDate ? new Date(tenant.moveInDate).toLocaleDateString() : 'N/A'}</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="text-sm text-gray-600 font-semibold">Move-Out Date</label>
+                            <p class="text-lg text-gray-800 mt-1">${tenant.moveOutDate ? new Date(tenant.moveOutDate).toLocaleDateString() : 'N/A'}</p>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('tenantDetails').innerHTML = detailsHtml;
+            } catch (error) {
+                console.error('Error loading tenant:', error);
+                document.getElementById('tenantDetails').innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="bi bi-exclamation-triangle text-4xl text-red-500"></i>
+                        <p class="text-red-600 mt-4">Failed to load tenant details</p>
+                    </div>
+                `;
+            }
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'ACTIVE': 'bg-green-100 text-green-800',
+                'INACTIVE': 'bg-gray-100 text-gray-800',
+                'PENDING': 'bg-yellow-100 text-yellow-800',
+                'TERMINATED': 'bg-red-100 text-red-800'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        function editTenant() {
+            window.location.href = `/tenants/edit/${tenantId}`;
+        }
+    </script>
+</body>
+</html>
+

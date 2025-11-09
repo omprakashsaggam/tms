@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="payments_report" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+
+    <parameter name="reportDate" class="java.lang.String"/>
+    <parameter name="totalPayments" class="java.lang.Integer"/>
+    <parameter name="totalAmount" class="java.lang.Double"/>
+    <parameter name="paidAmount" class="java.lang.Double"/>
+    <parameter name="pendingAmount" class="java.lang.Double"/>
+    <parameter name="dateRange" class="java.lang.String"/>
+
+    <field name="id" class="java.lang.Long"/>
+    <field name="tenantName" class="java.lang.String"/>
+    <field name="propertyName" class="java.lang.String"/>
+    <field name="amount" class="java.lang.Double"/>
+    <field name="paymentDate" class="java.time.LocalDate"/>
+    <field name="dueDate" class="java.time.LocalDate"/>
+    <field name="status" class="com.tnt.tenantmanagementsystem.entity.PaymentStatus"/>
+    <field name="paymentMethod" class="com.tnt.tenantmanagementsystem.entity.PaymentMethod"/>
+
+    <variable name="totalPaid" class="java.lang.Double" calculation="Sum">
+        <variableExpression><![CDATA[$F{amount}]]></variableExpression>
+    </variable>
+
+    <title>
+        <band height="100">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="55" backcolor="#667EEA"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="10" y="10" width="400" height="25" forecolor="#FFFFFF"/>
+                <textElement><font size="18" isBold="true"/></textElement>
+                <text><![CDATA[TMS - Payments Report]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="10" y="35" width="300" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Generated on: " + $P{reportDate}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="320" y="35" width="300" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Period: " + $P{dateRange}]]></textFieldExpression>
+            </textField>
+
+            <!-- Summary Boxes -->
+            <rectangle>
+                <reportElement x="0" y="60" width="160" height="35" backcolor="#10B981"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="63" width="100" height="10" forecolor="#FFFFFF"/>
+                <textElement><font size="7"/></textElement>
+                <text><![CDATA[Total Payments]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="5" y="73" width="150" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="12" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{totalPayments}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="165" y="60" width="160" height="35" backcolor="#3B82F6"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="170" y="63" width="100" height="10" forecolor="#FFFFFF"/>
+                <textElement><font size="7"/></textElement>
+                <text><![CDATA[Total Amount]]></text>
+            </staticText>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="170" y="73" width="150" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="12" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{totalAmount}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="330" y="60" width="160" height="35" backcolor="#10B981"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="335" y="63" width="100" height="10" forecolor="#FFFFFF"/>
+                <textElement><font size="7"/></textElement>
+                <text><![CDATA[Paid Amount]]></text>
+            </staticText>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="335" y="73" width="150" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="12" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{paidAmount}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="495" y="60" width="160" height="35" backcolor="#EF4444"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="500" y="63" width="100" height="10" forecolor="#FFFFFF"/>
+                <textElement><font size="7"/></textElement>
+                <text><![CDATA[Pending Amount]]></text>
+            </staticText>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="500" y="73" width="150" height="12" forecolor="#FFFFFF"/>
+                <textElement><font size="12" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{pendingAmount}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="20">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="18" backcolor="#667EEA"/>
+                <graphicElement><pen lineWidth="0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="2" width="30" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[ID]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="40" y="2" width="120" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Tenant]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="165" y="2" width="140" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Property]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="310" y="2" width="80" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Amount (€)]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="395" y="2" width="80" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Payment Date]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="480" y="2" width="80" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Due Date]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="565" y="2" width="110" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Payment Method]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="680" y="2" width="120" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Status]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="18">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="16" backcolor="#F9FAFB"/>
+                <graphicElement>
+                    <pen lineWidth="0.5" lineColor="#E5E7EB"/>
+                </graphicElement>
+            </rectangle>
+            <textField>
+                <reportElement x="5" y="2" width="30" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="40" y="2" width="120" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{tenantName}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="165" y="2" width="140" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{propertyName}]]></textFieldExpression>
+            </textField>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="310" y="2" width="80" height="12"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression>
+            </textField>
+            <textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+                <reportElement x="395" y="2" width="80" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{paymentDate}]]></textFieldExpression>
+            </textField>
+            <textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+                <reportElement x="480" y="2" width="80" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{dueDate}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="565" y="2" width="110" height="12"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{paymentMethod} != null ? $F{paymentMethod}.toString() : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="680" y="2" width="120" height="12"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{status} != null ? $F{status}.toString() : ""]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="5" y="5" width="400" height="12"/>
+                <textElement><font size="8" isItalic="true"/></textElement>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " - TMS Premium Property Management"]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="40">
+            <line>
+                <reportElement x="310" y="5" width="80" height="1"/>
+                <graphicElement>
+                    <pen lineWidth="2" lineColor="#667EEA"/>
+                </graphicElement>
+            </line>
+            <staticText>
+                <reportElement x="200" y="10" width="105" height="18"/>
+                <textElement textAlignment="Right">
+                    <font size="11" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Total Amount:]]></text>
+            </staticText>
+            <textField pattern="€ #,##0.00">
+                <reportElement x="310" y="10" width="80" height="18"/>
+                <textElement textAlignment="Right">
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{totalPaid}]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>
+

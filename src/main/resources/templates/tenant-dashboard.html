@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="bi bi-house-door text-2xl text-blue-600 mr-2"></i>
+                    <span class="text-xl font-bold text-gray-800">Tenant Portal</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700" id="tenantName"></span>
+                    <a href="/tenant/my-payments" class="px-4 py-2 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:from-purple-600 hover:to-purple-700 transition shadow-md hover:shadow-lg">
+                        <i class="bi bi-receipt mr-2"></i>My Invoices
+                    </a>
+                    <a href="/settings" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="bi bi-gear mr-2"></i>Settings
+                    </a>
+                    <button onclick="logout()" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+                        <i class="bi bi-box-arrow-right mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Welcome Section -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-xl p-8 text-white mb-8 fade-in">
+            <h1 class="text-3xl font-bold mb-2">Welcome Back, <span id="tenantFirstName"></span>!</h1>
+            <p class="text-blue-100">Here's what's happening with your rental</p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <button onclick="showPayRentModal()" class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition text-left group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="bg-green-100 p-3 rounded-lg group-hover:bg-green-200 transition">
+                        <i class="bi bi-credit-card text-2xl text-green-600"></i>
+                    </div>
+                    <i class="bi bi-arrow-right text-gray-400 group-hover:text-green-600 transition"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 text-lg">Pay Rent</h3>
+                <p class="text-gray-600 text-sm">Make secure online payment</p>
+            </button>
+
+            <button onclick="showMaintenanceModal()" class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition text-left group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="bg-orange-100 p-3 rounded-lg group-hover:bg-orange-200 transition">
+                        <i class="bi bi-tools text-2xl text-orange-600"></i>
+                    </div>
+                    <i class="bi bi-arrow-right text-gray-400 group-hover:text-orange-600 transition"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 text-lg">Request Maintenance</h3>
+                <p class="text-gray-600 text-sm">Report an issue</p>
+            </button>
+
+            <button onclick="viewPaymentHistory()" class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition text-left group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="bg-blue-100 p-3 rounded-lg group-hover:bg-blue-200 transition">
+                        <i class="bi bi-clock-history text-2xl text-blue-600"></i>
+                    </div>
+                    <i class="bi bi-arrow-right text-gray-400 group-hover:text-blue-600 transition"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 text-lg">Payment History</h3>
+                <p class="text-gray-600 text-sm">View past payments</p>
+            </button>
+        </div>
+
+        <!-- Property Info & Rent Due -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Property Card -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="bi bi-building mr-2 text-blue-600"></i>
+                    My Property
+                </h2>
+                <div id="propertyInfo">
+                    <p class="text-gray-600">Loading...</p>
+                </div>
+            </div>
+
+            <!-- Rent Due Card -->
+            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+                <h2 class="text-xl font-bold mb-4">Next Rent Payment</h2>
+                <div class="mb-4">
+                    <p class="text-green-100 text-sm">Amount Due</p>
+                    <p class="text-4xl font-bold">€<span id="rentAmount">0.00</span></p>
+                </div>
+                <div class="mb-4">
+                    <p class="text-green-100 text-sm">Due Date</p>
+                    <p class="text-xl font-semibold" id="rentDueDate">-</p>
+                </div>
+                <button onclick="payNowDirect()" class="w-full bg-white text-green-600 font-bold py-3 rounded-lg hover:bg-green-50 transition" id="payNowBtn">
+                    <i class="bi bi-credit-card mr-2"></i>Pay Now
+                </button>
+            </div>
+        </div>
+
+        <!-- Maintenance Requests -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">My Maintenance Requests</h2>
+                <button onclick="showMaintenanceModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    <i class="bi bi-plus-circle mr-2"></i>New Request
+                </button>
+            </div>
+            <div id="maintenanceRequests">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Recent Payments</h2>
+            <div id="paymentHistory">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Pay Rent Modal -->
+    <div id="payRentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Pay Rent</h3>
+                <button onclick="closePayRentModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="bi bi-x-lg text-2xl"></i>
+                </button>
+            </div>
+            <div class="mb-6">
+                <p class="text-gray-600 mb-2">Amount</p>
+                <p class="text-4xl font-bold text-gray-800">$<span id="modalRentAmount">0.00</span></p>
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-700 font-medium mb-2">Payment Method</label>
+                <select id="paymentMethod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="stripe">Credit/Debit Card (Stripe)</option>
+                    <option value="bank">Bank Transfer</option>
+                </select>
+            </div>
+            <div id="stripeCardElement" class="mb-6">
+                <!-- Stripe card element will be inserted here -->
+            </div>
+            <button onclick="processPayment()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition">
+                <i class="bi bi-lock mr-2"></i>Pay Securely
+            </button>
+            <p class="text-center text-gray-500 text-sm mt-4">
+                <i class="bi bi-shield-check mr-1"></i>Secured by Stripe
+            </p>
+        </div>
+    </div>
+
+    <!-- Maintenance Request Modal -->
+    <div id="maintenanceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Request Maintenance</h3>
+                <button onclick="closeMaintenanceModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="bi bi-x-lg text-2xl"></i>
+                </button>
+            </div>
+            <form id="maintenanceForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Title</label>
+                    <input type="text" id="maintenanceTitle" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Description</label>
+                    <textarea id="maintenanceDescription" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required></textarea>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">Priority</label>
+                    <select id="maintenancePriority" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-orange-600 text-white font-bold py-4 rounded-lg hover:bg-orange-700 transition">
+                    <i class="bi bi-send mr-2"></i>Submit Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let tenantData = null;
+        let stripe = null;
+        let cardElement = null;
+
+        async function initTenantDashboard() {
+            try {
+                // Initialize Stripe
+                stripe = Stripe('pk_test_51QydS8FClEtDbcj5ZqAoyyfVpGWFrEV8SKhDpsU2vnUI5RVaAN2kZXGMheomgBzvjXSa05axb8jgt6Ef5KhFPR7n00wgz5di8A');
+
+                const username = localStorage.getItem('username');
+                document.getElementById('tenantName').textContent = username;
+
+                await loadTenantData();
+                await loadMaintenanceRequests();
+                await loadPaymentHistory();
+
+                // Check for URL parameters (errors or success messages)
+                const urlParams = new URLSearchParams(window.location.search);
+                const error = urlParams.get('error');
+                const success = urlParams.get('payment');
+
+                if (error) {
+                    showErrorMessage(error);
+                }
+
+                if (success === 'success') {
+                    showSuccessMessage('Payment completed successfully! Your payment has been recorded.');
+                }
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+            }
+        }
+
+        function showErrorMessage(errorType) {
+            let message = 'An error occurred. Please try again.';
+
+            switch(errorType) {
+                case 'unauthorized':
+                    message = 'Unauthorized access. You can only pay your own rent.';
+                    break;
+                case 'rent_not_set':
+                    message = 'Monthly rent amount is not configured. Please contact your property manager.';
+                    break;
+                case 'payment_creation_failed':
+                    message = 'Failed to create payment. Please try again or contact support.';
+                    break;
+                case 'payment_page_error':
+                    message = 'Unable to load payment page. Please try again.';
+                    break;
+            }
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-md';
+            alertDiv.innerHTML = `
+                <div class="flex items-start">
+                    <i class="bi bi-exclamation-triangle text-2xl mr-3"></i>
+                    <div class="flex-1">
+                        <p class="font-semibold">Error</p>
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-3 text-white hover:text-gray-200">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+
+            // Auto-remove after 8 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 8000);
+
+            // Clean URL
+            window.history.replaceState({}, document.title, '/dashboard');
+        }
+
+        function showSuccessMessage(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-md';
+            alertDiv.innerHTML = `
+                <div class="flex items-start">
+                    <i class="bi bi-check-circle text-2xl mr-3"></i>
+                    <div class="flex-1">
+                        <p class="font-semibold">Success</p>
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-3 text-white hover:text-gray-200">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+
+            // Auto-remove after 8 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 8000);
+
+            // Clean URL
+            window.history.replaceState({}, document.title, '/dashboard');
+        }
+
+        async function loadTenantData() {
+            try {
+                // Get current user's tenant info
+                const response = await fetch('/api/tenants/me', { credentials: 'include' });
+                tenantData = await response.json();
+
+                document.getElementById('tenantFirstName').textContent = tenantData.firstName;
+                document.getElementById('rentAmount').textContent = tenantData.monthlyRent?.toFixed(2) || '0.00';
+                document.getElementById('modalRentAmount').textContent = tenantData.monthlyRent?.toFixed(2) || '0.00';
+
+                // Calculate next due date
+                if (tenantData.moveInDate) {
+                    const moveIn = new Date(tenantData.moveInDate);
+                    const today = new Date();
+                    const dueDay = moveIn.getDate();
+                    const nextDue = new Date(today.getFullYear(), today.getMonth(), dueDay);
+                    if (today.getDate() > dueDay) {
+                        nextDue.setMonth(nextDue.getMonth() + 1);
+                    }
+                    document.getElementById('rentDueDate').textContent = nextDue.toLocaleDateString();
+                }
+
+                // Display property info
+                if (tenantData.propertyName) {
+                    document.getElementById('propertyInfo').innerHTML = `
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <i class="bi bi-building text-blue-600 mr-3 mt-1"></i>
+                                <div>
+                                    <p class="font-semibold text-gray-800">${tenantData.propertyName}</p>
+                                    <p class="text-sm text-gray-600">Property Name</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="bi bi-cash text-green-600 mr-3 mt-1"></i>
+                                <div>
+                                    <p class="font-semibold text-gray-800">€${tenantData.monthlyRent?.toFixed(2) || '0.00'}/month</p>
+                                    <p class="text-sm text-gray-600">Monthly Rent</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="bi bi-calendar text-purple-600 mr-3 mt-1"></i>
+                                <div>
+                                    <p class="font-semibold text-gray-800">${new Date(tenantData.moveInDate).toLocaleDateString()}</p>
+                                    <p class="text-sm text-gray-600">Move-in Date</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('propertyInfo').innerHTML = '<p class="text-gray-600">No property assigned yet</p>';
+                }
+            } catch (error) {
+                console.error('Error loading tenant data:', error);
+            }
+        }
+
+        async function loadMaintenanceRequests() {
+            try {
+                const response = await fetch('/api/maintenance/my-requests', { credentials: 'include' });
+                const requests = await response.json();
+
+                const html = requests.slice(0, 5).map(req => `
+                    <div class="flex items-center justify-between p-4 border-b last:border-b-0 hover:bg-gray-50 transition">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-800">${req.title}</h4>
+                            <p class="text-sm text-gray-600">${req.description.substring(0, 50)}...</p>
+                            <p class="text-xs text-gray-500 mt-1">${new Date(req.createdAt).toLocaleDateString()}</p>
+                        </div>
+                        <div class="flex flex-col items-end space-y-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-medium ${
+                                req.status === 'OPEN' ? 'bg-yellow-100 text-yellow-800' :
+                                req.status === 'IN_PROGRESS' ? 'bg-blue-100 text-blue-800' :
+                                req.status === 'RESOLVED' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                            }">${req.status}</span>
+                            <span class="px-2 py-1 rounded text-xs ${
+                                req.priority === 'HIGH' ? 'bg-red-100 text-red-800' :
+                                req.priority === 'MEDIUM' ? 'bg-orange-100 text-orange-800' : 'bg-blue-100 text-blue-800'
+                            }">${req.priority}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('maintenanceRequests').innerHTML = html || '<p class="text-gray-500 text-center py-8">No maintenance requests yet</p>';
+            } catch (error) {
+                console.error('Error loading maintenance requests:', error);
+            }
+        }
+
+        async function loadPaymentHistory() {
+            try {
+                const response = await fetch('/api/payments/my-payments', { credentials: 'include' });
+                const payments = await response.json();
+
+                const html = payments.slice(0, 5).map(payment => `
+                    <div class="flex items-center justify-between p-4 border-b last:border-b-0">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+                                <i class="bi bi-check2 text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800">Rent Payment</p>
+                                <p class="text-sm text-gray-600">${new Date(payment.paymentDate).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-gray-800">€${payment.amount.toFixed(2)}</p>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">${payment.status}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('paymentHistory').innerHTML = html || '<p class="text-gray-500 text-center py-8">No payment history yet</p>';
+            } catch (error) {
+                console.error('Error loading payment history:', error);
+            }
+        }
+
+        function showPayRentModal() {
+            if (!tenantData || !tenantData.id) {
+                alert('Unable to load tenant data. Please refresh the page.');
+                return;
+            }
+            document.getElementById('payRentModal').classList.remove('hidden');
+        }
+
+        function closePayRentModal() {
+            document.getElementById('payRentModal').classList.add('hidden');
+        }
+
+        /**
+         * Direct payment - immediately redirects to Stripe payment page
+         */
+        async function payNowDirect() {
+            if (!tenantData || !tenantData.id) {
+                alert('Payment information is loading. Please wait a moment and try again.');
+                return;
+            }
+
+            // Show loading state on button
+            const btn = document.getElementById('payNowBtn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin mr-2"></i>Opening Payment Page...';
+
+            try {
+                // Redirect directly to Stripe payment creation
+                window.location.href = '/payments/stripe/create?tenant=' + tenantData.id;
+            } catch (error) {
+                console.error('Error redirecting to payment:', error);
+                alert('Failed to open payment page. Please try again or contact support.');
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        function showMaintenanceModal() {
+            if (!tenantData || !tenantData.id) {
+                alert('Unable to load tenant data. Please refresh the page.');
+                return;
+            }
+            document.getElementById('maintenanceModal').classList.remove('hidden');
+        }
+
+        function closeMaintenanceModal() {
+            document.getElementById('maintenanceModal').classList.add('hidden');
+        }
+
+        async function processPayment() {
+            if (!tenantData || !tenantData.id) {
+                alert('Unable to process payment. Please refresh the page.');
+                return;
+            }
+
+            const method = document.getElementById('paymentMethod').value;
+
+            if (method === 'stripe') {
+                // Show loading state
+                const submitBtn = document.querySelector('#payRentModal button[onclick="processPayment()"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin mr-2"></i>Redirecting to payment page...';
+
+                try {
+                    // Redirect to Stripe payment page with tenant ID
+                    window.location.href = '/payments/stripe/create?tenant=' + tenantData.id;
+                } catch (error) {
+                    console.error('Error redirecting to payment:', error);
+                    alert('Failed to open payment page. Please try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            } else {
+                alert('Bank transfer instructions will be sent to your email');
+                closePayRentModal();
+            }
+        }
+
+        document.getElementById('maintenanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                tenantId: tenantData.id,
+                propertyId: tenantData.propertyId,
+                title: document.getElementById('maintenanceTitle').value,
+                description: document.getElementById('maintenanceDescription').value,
+                priority: document.getElementById('maintenancePriority').value,
+                status: 'OPEN'
+            };
+
+            try {
+                const response = await fetch('/api/maintenance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Maintenance request submitted successfully!');
+                    closeMaintenanceModal();
+                    loadMaintenanceRequests();
+                    document.getElementById('maintenanceForm').reset();
+                }
+            } catch (error) {
+                console.error('Error submitting maintenance request:', error);
+                alert('Failed to submit request. Please try again.');
+            }
+        });
+
+        function viewPaymentHistory() {
+            window.location.href = '/tenant/my-payments';
+        }
+
+        function logout() {
+            fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+                .then(() => { window.location.href = '/login'; });
+        }
+
+        // Initialize on load
+        initTenantDashboard();
+    </script>
+</body>
+</html>
+
