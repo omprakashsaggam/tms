@@ -16,13 +16,14 @@ nixPkgs = [
 
 [phases.install]
 cmds = [
-    "echo 'Verifying font libraries...'",
-    "find /nix/store -name 'libfreetype.so*' 2>/dev/null | head -5 || true",
-    "find /nix/store -name 'libfontconfig.so*' 2>/dev/null | head -5 || true"
+    "chmod +x start.sh",
+    "echo 'Checking font library installation...'",
+    "find /nix/store -name 'libfreetype.so*' 2>/dev/null | head -3 || true",
+    "find /nix/store -name 'libfontconfig.so*' 2>/dev/null | head -3 || true"
 ]
 
 [phases.build]
 cmds = ["./mvnw clean package -DskipTests"]
 
 [start]
-cmd = "java -Djava.awt.headless=true -Dfile.encoding=UTF-8 -jar target/*.jar"
+cmd = "./start.sh"
