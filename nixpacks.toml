@@ -5,11 +5,18 @@ nixPkgs = [
     "fontconfig",
     "freetype",
     "glib",
-    "harfbuzz"
+    "harfbuzz",
+    "cairo"
+]
+
+[phases.install]
+cmds = [
+    "echo 'Installing JasperReports dependencies...'",
+    "ls /usr/lib || true"
 ]
 
 [phases.build]
 cmds = ["./mvnw clean package -DskipTests"]
 
 [start]
-cmd = "java -Djava.awt.headless=true -jar target/*.jar"
+cmd = "java -Djava.awt.headless=true -Djava.library.path=/usr/lib -jar target/*.jar"
