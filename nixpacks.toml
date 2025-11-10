@@ -1,0 +1,15 @@
+[phases.setup]
+nixPkgs = [
+    "jdk21",
+    "libfreetype",
+    "fontconfig",
+    "freetype",
+    "glib",
+    "harfbuzz"
+]
+
+[phases.build]
+cmds = ["./mvnw clean package -DskipTests"]
+
+[start]
+cmd = "java -Djava.awt.headless=true -jar target/*.jar"
