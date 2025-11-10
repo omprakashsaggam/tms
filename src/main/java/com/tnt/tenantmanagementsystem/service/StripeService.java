@@ -109,8 +109,8 @@ public class StripeService {
             // Create a Checkout Session
             SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl("http://localhost:8080/payments/success?session_id={CHECKOUT_SESSION_ID}&tenant_id=" + tenantId)
-                .setCancelUrl("http://localhost:8080/dashboard?payment=cancelled")
+                .setSuccessUrl("http://tms-production-7ea2.up.railway.app/payments/success?session_id={CHECKOUT_SESSION_ID}&tenant_id=" + tenantId)
+                .setCancelUrl("http://tms-production-7ea2.up.railway.app/dashboard?payment=cancelled")
                 .addLineItem(
                     SessionCreateParams.LineItem.builder()
                         .setPriceData(
