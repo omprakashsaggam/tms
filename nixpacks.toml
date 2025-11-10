@@ -1,22 +1,28 @@
 [phases.setup]
 nixPkgs = [
     "jdk21",
-    "libfreetype",
-    "fontconfig",
     "freetype",
+    "fontconfig",
     "glib",
     "harfbuzz",
-    "cairo"
+    "cairo",
+    "xorg.libX11",
+    "xorg.libXext",
+    "xorg.libXrender",
+    "xorg.libXtst",
+    "dejavu_fonts",
+    "liberation_ttf"
 ]
 
 [phases.install]
 cmds = [
-    "echo 'Installing JasperReports dependencies...'",
-    "ls /usr/lib || true"
+    "echo 'Verifying font libraries...'",
+    "find /nix/store -name 'libfreetype.so*' 2>/dev/null | head -5 || true",
+    "find /nix/store -name 'libfontconfig.so*' 2>/dev/null | head -5 || true"
 ]
 
 [phases.build]
 cmds = ["./mvnw clean package -DskipTests"]
 
 [start]
-cmd = "java -Djava.awt.headless=true -Djava.library.path=/usr/lib -jar target/*.jar"
+cmd = "java -Djava.awt.headless=true -Dfile.encoding=UTF-8 -jar target/*.jar"
